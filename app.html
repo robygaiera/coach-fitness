@@ -184,11 +184,7 @@
   .more{display:none;padding:10px 0 4px}.dock.open .more{display:block}
   .presets{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-right:-10px;padding-right:10px}
   .pchip{flex:0 0 auto;display:inline-flex;align-items:center;min-height:38px;padding:7px 14px;border-radius:20px;background:rgba(10,12,10,.5);border:1px solid var(--line);color:#dfe5d8;font-size:13.5px;font-weight:500;cursor:pointer}
-  .pchip.on,.pushbtn[aria-pressed="true"]{border-color:var(--lime);color:var(--lime)}
-  .pushrow{margin-top:8px}
-  .pushstatus{font-size:12.5px;color:#dfe5d8;margin:7px 0 3px;line-height:1.4}
-  .pushstatus:empty{display:none}
-  .pushrow.hidden,.pushbtn.hidden{display:none}
+  .pchip.on{border-color:var(--lime);color:var(--lime)}
   .tabs{display:flex;justify-content:center;gap:9px;margin-top:9px}
   .tab{height:50px;min-width:50px;padding:0;border-radius:26px;border:0;background:rgba(150,158,144,.34);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
   .tab span{display:none}.tab.on{background:var(--lime);color:var(--ink);padding:0 20px}.tab.on span{display:inline}
@@ -296,7 +292,7 @@
 (function(){var PASS="Azzurr02k26!";var g=document.getElementById("authGate");if(localStorage.getItem("coachOK")==="1"){g.remove();return;}var H=document.documentElement,V=window.visualViewport,still=function(){window.scrollTo(0,0);var b=document.getElementById("authBtn"),l=g.firstElementChild,up=V?b.offsetTop+b.offsetHeight+12-V.height:0;g.style.setProperty("--up",Math.max(0,Math.min(up,l.offsetTop-12))+"px");};H.classList.add("locked");if(V){V.addEventListener("resize",still);V.addEventListener("scroll",still);}function open(){document.getElementById("authPw").blur();if(V){V.removeEventListener("resize",still);V.removeEventListener("scroll",still);}H.classList.remove("locked");g.remove();window.scrollTo(0,0);}function t(){if(document.getElementById("authPw").value===PASS){localStorage.setItem("coachOK","1");open();}else{document.getElementById("authErr").textContent="Password errata";}}document.getElementById("authBtn").onclick=t;document.getElementById("authPw").addEventListener("keydown",function(e){if(e.key==="Enter")t();});})();
 </script>
 <div class="statusfade"></div>
-<header><div class="brand"><div class="round"><svg class="mark" aria-hidden="true"><use href="#i-logo"/></svg></div><h1 class="logo" aria-label="GRAFIT.">GRA<span>FIT.</span></h1><span class="ver">v0.315</span></div></header>
+<header><div class="brand"><div class="round"><svg class="mark" aria-hidden="true"><use href="#i-logo"/></svg></div><h1 class="logo" aria-label="GRAFIT.">GRA<span>FIT.</span></h1><span class="ver">v0.316</span></div></header>
 
 <!-- ALLENA -->
 <section id="allena" class="on">
@@ -343,12 +339,7 @@
     <div class="more" id="dockPanel">
       <div class="presets" id="presetsT"></div>
       <div class="presets" id="soundRow" style="margin-top:8px"></div>
-      <div class="pushrow hidden" id="pushRow">
-        <button class="pchip pushbtn" id="pushToggle" type="button" aria-pressed="false">Avviso a schermo bloccato</button>
-        <button class="pchip pushbtn hidden" id="pushTest" type="button">Prova avviso</button>
-      </div>
     </div>
-    <div class="pushstatus" id="pushStatus" role="status"></div>
   </div>
   <nav class="tabs">
     <button class="tab on" data-t="allena" aria-label="Allena"><svg class="ic" aria-hidden="true"><use href="#i-weight"/></svg><span>Allena</span></button>
@@ -1653,7 +1644,7 @@ function build(v,how,obj){
   if(!m.list.length){alert(["Dorso","Pull (tirata)"].includes(wp.focus)?"Per allenare il dorso serve almeno un attrezzo tra manubri, lat machine, rack o elastici.":(z=>z?"Con quello che hai segnalato ("+RET[z].a+") questa seduta per ora resta ferma. Scegli un altro gruppo, e se il dolore continua fallo vedere a un professionista.":"Per questa seduta non trovo esercizi adatti: aggiungi un attrezzo, oppure togli una zona delicata nella scheda Piano.")(Object.keys(RET).find(z=>(prefs.ck[z]||{}).ac&&offZ(z))));return false;}
   const c=getCycle(),key=cycleKey(wp);c.lists[key]=Object.assign(c.lists[key]||{},m.picks);DB.set("coachCycle",c);
   chosen=null;rirAsk=-1;openIt=null;state.wparams=wp;state.workout=m.list.map(x=>{const it=Object.assign({v18:true},x);it.log=newLog(it);return it;});wp.ps=isLight(wp)?0:state.workout.reduce((t,x)=>t+(x.fin?0:x.log.length),0);
-  hideUndo();renderWO();save();setNew(false);window.scrollTo(0,0);if(T.mode!=="idle")stopTimer();pushAsk();return true;
+  hideUndo();renderWO();save();setNew(false);window.scrollTo(0,0);if(T.mode!=="idle")stopTimer();return true;
 }
 // Seduta poco adatta oggi: si sceglie, mai bloccata
 function askAdapt(ad,v,obj){
@@ -1729,7 +1720,7 @@ function freePick(fresh){
       });
     };
     inp.oninput=()=>{q=inp.value.trim();open="";chips();list();ls.scrollTop=0;};c.append(inp,ch,ls);chips();list();
-  },"Chiudi",()=>{if(!fresh){chosen=null;refreshSetup();setNew(false);pushAsk();}});
+  },"Chiudi",()=>{if(!fresh){chosen=null;refreshSetup();setNew(false);}});
   box.classList.add("pick");const k=box.querySelector(".sheetbox>.btn");function foot(){const x=here().length;k.textContent=x?"Fatto · "+x+(x===1?" esercizio":" esercizi"):"Chiudi";}foot();
 }
 function replaceEx(i,ex){
@@ -2148,7 +2139,7 @@ function tg(t){state.gear.has(t)?state.gear.delete(t):state.gear.add(t);}
 /* ============ DIARIO ============ */
 function spark(vals){if(vals.length<2)return"";const w=200,h=40,mn=Math.min(...vals),mx=Math.max(...vals),rng=mx-mn||1;const pts=vals.map((v,i)=>(i/(vals.length-1)*w).toFixed(1)+","+(h-((v-mn)/rng)*(h-6)-3).toFixed(1)).join(" ");return'<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="40" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="#b2f035" stroke-width="2"/></svg>';}
 const DATA_KEYS=["coachState","coachLog","coachEx","coachBW","coachWater","coachProtein","coachProfile","coachPrefs","coachCycle","coachProg"];
-function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:"0.315",data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="grafit-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);DB.set("coachBackup",today());toast("Backup esportato");if(document.getElementById("diario").classList.contains("on"))renderDiario();}
+function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:"0.316",data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="grafit-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);DB.set("coachBackup",today());toast("Backup esportato");if(document.getElementById("diario").classList.contains("on"))renderDiario();}
 function importData(file){const r=new FileReader();r.onload=function(){try{const j=JSON.parse(r.result);const d=(j&&j.data)?j.data:j;if(d.coachLog!=null)if(d.coachProg==null||d.coachCycle==null)["coachProg","coachCycle"].forEach(function(key){localStorage.removeItem(key);});DATA_KEYS.forEach(function(key){if(d[key]!=null)DB.set(key,d[key]);});DB.set("coachBackup",today());toast("Diario importato");setTimeout(function(){location.reload();},700);}catch(e){toast("File non valido");}};r.readAsText(file);}
 // Il diario sta solo sul telefono: ogni 4 settimane, a fine ciclo, propone una copia
 function backAge(){const L=DB.get("coachLog",[]);if(!L.length)return 0;const f=L.map(x=>x.d).sort()[0],b=DB.get("coachBackup",null);return daysSince(b&&b>f?b:f);}
@@ -2261,7 +2252,7 @@ function renderPiano(){
   ];
   h+='<div class="card" id="profCard"><h3>Il tuo profilo</h3><div id="profForm"></div></div>';
   h+='<div class="card"><h3>Il metodo</h3>';info.forEach(x=>{h+='<details class="acc"><summary>'+x[0]+'</summary><div class="bd">'+x[1]+'</div></details>';});h+='</div>';
-  h+='<div class="card"><h3>L\'app</h3><details class="acc"><summary>Installa su iPhone</summary><div class="bd">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e, dopo la prima apertura con internet, funziona anche senza rete.<span id="offSt"></span> Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.</div></details><div class="mini">Versione 0.315 · '+EX.length+' esercizi</div></div>';
+  h+='<div class="card"><h3>L\'app</h3><details class="acc"><summary>Installa su iPhone</summary><div class="bd">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e, dopo la prima apertura con internet, funziona anche senza rete.<span id="offSt"></span> Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.</div></details><div class="mini">Versione 0.316 · '+EX.length+' esercizi</div></div>';
   el.innerHTML=h;offState();{const F=document.getElementById("profForm");profileForm(F);chipsIn(F,"Quanto pesa il bilanciere che usi di solito?",[10,15,20].map(x=>[x,x+" kg"]),v=>(num(prefs.bar)||20)===v,v=>{prefs.barx={};setPref("bar",v);if(state.workout.length){if(state.wparams)state.wparams.bar=0;saveWorkout();renderWO();}});
     if(prefs.off.length){const d=document.createElement("div");d.className="field";d.innerHTML='<div class="flabel">Tolti perché davano fastidio. Tocca per rimettere</div><div class="chips"></div>';prefs.off.forEach(n=>{const b=document.createElement("button");b.className="chip small";b.textContent=n;b.onclick=()=>tapBack(n);d.lastChild.appendChild(b);});F.appendChild(d);}}
 }
@@ -2296,6 +2287,7 @@ alarmAudio.addEventListener("ended",()=>{alarmAudio.muted=true;});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-alarmT>2500)hush();});
 function playAlarm(){const t=alarmT=Date.now();try{alarmAudio.currentTime=0;alarmAudio.muted=false;var p=alarmAudio.play();if(p&&p.then)p.then(function(){if(t===alarmT&&Date.now()-t>2500)hush();}).catch(function(){});}catch(e){}beep();if(navigator.vibrate)navigator.vibrate([220,120,220,120,320]);}
 async function wakeOn(){try{if("wakeLock"in navigator)T.wake=await navigator.wakeLock.request("screen");}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&T.running&&T.endAt>Date.now())wakeOn();}); // il telefono lo toglie quando esci dall'app
 function wakeOff(){try{if(T.wake){T.wake.release();T.wake=null;}}catch(e){}}
 const dockIdle=()=>dock.classList.toggle("idle",T.mode==="idle");
 function paint(){dockIdle();clock.textContent=fmt(Math.max(0,T.left));}
@@ -2306,10 +2298,10 @@ function saveTimer(){try{DB.set("coachTimer",{dur:T.dur,left:T.left,running:!!T.
 function restoreTimer(){try{
   const s=DB.get("coachTimer",null);if(!s||typeof s!=="object")return;const dur=num(s.dur)>0?num(s.dur):90,end=num(s.endAt),mode=s.mode||(s.running?"running":"idle");
   T.dur=dur;T.lab=typeof s.lab==="string"?s.lab:"";T.src=typeof s.src==="string"?s.src:"";hl(dur);
-  if(mode==="running"&&end>0){const rem=Math.round((end-Date.now())/1e3);if(rem>0){T.left=rem;startTimer();}else{T.endAt=end;showReady();saveTimer();pushCancel();}return;}
+  if(mode==="running"&&end>0){const rem=Math.round((end-Date.now())/1e3);if(rem>0){T.left=rem;startTimer();}else{T.endAt=end;showReady();saveTimer();}return;}
   if(mode==="finished"&&end>0){T.endAt=end;showReady();return;}
-  if(mode==="paused"){const l=num(s.left);T.mode="paused";T.left=Math.min(l>0?l:dur,86400);tlabel.textContent="In pausa";paint();pushCancel();return;}
-  idleTimer();pushCancel();}catch(e){}}
+  if(mode==="paused"){const l=num(s.left);T.mode="paused";T.left=Math.min(l>0?l:dur,86400);tlabel.textContent="In pausa";paint();return;}
+  idleTimer();}catch(e){}}
 // Ogni chiamata riparte dal tempo pieno, anche se un recupero sta già andando
 function startRest(s,lab,src){unlockAudio();if(T.running){clearInterval(T.tick);T.running=false;wakeOff();}clearInterval(T.up);T.lab=lab||"";T.src=src||"";setDur(s);T.left=s;startTimer();}
 window.startRest=startRest;
@@ -2319,13 +2311,13 @@ function showReady(){
   clearInterval(T.up);T.running=false;T.left=0;T.mode="finished";dockIdle();toggleBtn.textContent="Start";toggleBtn.classList.remove("pause");clock.classList.add("up");tlabel.textContent=T.lab==="Cardio"?"Finito da":"Pronto da";
   const up=()=>{const e=Math.max(0,Math.floor((Date.now()-T.endAt)/1e3));clock.textContent=e>=300?"5:00+":fmt(e);if(e>=300)clearInterval(T.up);};T.up=setInterval(up,500);up();
 }
-function startTimer(){if(T.running)return;clearInterval(T.up);clock.classList.remove("up");dock.classList.remove("ring");T.running=true;toggleBtn.textContent="Pausa";toggleBtn.classList.add("pause");tlabel.textContent=T.lab||"In corso";T.endAt=Date.now()+T.left*1e3;T.mode="running";saveTimer();wakeOn();T._lt=null;T._pushCanc=false;pushSync();T.tick=setInterval(()=>{T.left=Math.round((T.endAt-Date.now())/1e3);if(T.left<=0){T.left=0;paint();finish();}else{if(T.left<=3&&T.left!==T._lt){T._lt=T.left;tickSound();}if(T.left<=2&&!T._pushCanc&&!document.hidden){T._pushCanc=true;pushCancel();}paint();}},200);paint();}
-function pauseTimer(){clearInterval(T.up);if(T.running&&T.endAt)T.left=Math.max(0,Math.round((T.endAt-Date.now())/1e3));T.running=false;clearInterval(T.tick);toggleBtn.textContent="Start";toggleBtn.classList.remove("pause");tlabel.textContent="In pausa";wakeOff();T.mode="paused";saveTimer();pushCancel();}
-function finish(){if(!document.hidden)pushCancel();clearInterval(T.tick);showReady();saveTimer();dock.classList.add("ring");if(Date.now()-T.endAt<3000)playAlarm();wakeOff();} // scaduto da un po' (app ferma in secondo piano): niente suono in ritardo
+function startTimer(){if(T.running)return;clearInterval(T.up);clock.classList.remove("up");dock.classList.remove("ring");T.running=true;toggleBtn.textContent="Pausa";toggleBtn.classList.add("pause");tlabel.textContent=T.lab||"In corso";T.endAt=Date.now()+T.left*1e3;T.mode="running";saveTimer();wakeOn();T._lt=null;T.tick=setInterval(()=>{T.left=Math.round((T.endAt-Date.now())/1e3);if(T.left<=0){T.left=0;paint();finish();}else{if(T.left<=3&&T.left!==T._lt){T._lt=T.left;tickSound();}paint();}},200);paint();}
+function pauseTimer(){clearInterval(T.up);if(T.running&&T.endAt)T.left=Math.max(0,Math.round((T.endAt-Date.now())/1e3));T.running=false;clearInterval(T.tick);toggleBtn.textContent="Start";toggleBtn.classList.remove("pause");tlabel.textContent="In pausa";wakeOff();T.mode="paused";saveTimer();}
+function finish(){clearInterval(T.tick);showReady();saveTimer();dock.classList.add("ring");if(Date.now()-T.endAt<3000)playAlarm();wakeOff();} // scaduto da un po' (app ferma in secondo piano): niente suono in ritardo
 toggleBtn.onclick=()=>{unlockAudio();if(T.running){pauseTimer();return;}if(T.left<=0){T.left=T.dur;T.lab="";T.src="";}startTimer();};
-document.getElementById("minus").onclick=()=>{if(T.mode==="finished")return;T.left=Math.max(5,T.left-15);if(T.running){T.endAt=Date.now()+T.left*1e3;T._pushCanc=false;pushSync();}paint();saveTimer();};
-document.getElementById("plus").onclick=()=>{if(T.mode==="finished"){unlockAudio();T.left=15;startTimer();return;}T.left+=15;if(T.running){T.endAt=Date.now()+T.left*1e3;T._pushCanc=false;pushSync();}paint();saveTimer();};
-// Ferma e azzera tutto: conto alla rovescia, suono e avviso a schermo bloccato
+document.getElementById("minus").onclick=()=>{if(T.mode==="finished")return;T.left=Math.max(5,T.left-15);if(T.running){T.endAt=Date.now()+T.left*1e3;}paint();saveTimer();};
+document.getElementById("plus").onclick=()=>{if(T.mode==="finished"){unlockAudio();T.left=15;startTimer();return;}T.left+=15;if(T.running){T.endAt=Date.now()+T.left*1e3;}paint();saveTimer();};
+// Ferma e azzera tutto: conto alla rovescia e suono
 function stopTimer(){pauseTimer();idleTimer();if(!alarmAudio.muted)hush();saveTimer();}
 document.getElementById("reset").onclick=stopTimer;
 const PRE=[45,60,75,90,120,150,180];
@@ -2340,137 +2332,9 @@ PRE.forEach(s=>{const c=document.createElement("button");c.type="button";c.setAt
 function hl(s){document.querySelectorAll(".pchip").forEach(c=>c.classList.toggle("on",+c.dataset.s===s));}
 setDur(90);
 
-/* ============ PUSH (avviso a schermo bloccato) ============ */
-// URL del servizio push e chiave pubblica VAPID: finche una delle due e vuota
-// l'interruttore non compare e l'app si comporta come la v14.
-const PUSH_API="https://coach-fitness-push.roby-gaiera.workers.dev";
-const PUSH_VAPID="BAsWmjbI_ftfe_simXE_eXCmmCXfGvG70w5lkrzwZ-GXiJnY9NPDFTdX7LdQX6yJCJfqsPTAq2MLTZ_phpOdrgY";
-let pushSub=null;
-const pushRow=document.getElementById("pushRow"),pushToggle=document.getElementById("pushToggle"),pushTest=document.getElementById("pushTest"),pushStatus=document.getElementById("pushStatus");
-function pushConfigured(){return !!(PUSH_API&&PUSH_VAPID);}
-function pushOn(){return DB.get("coachPushOn",false)===true;}
-let pushMsgT=null;
-function pushSetStatus(msg,keep){clearTimeout(pushMsgT);pushStatus.textContent=msg||"";if(msg&&!keep)pushMsgT=setTimeout(()=>{pushStatus.textContent="";},9000);}
-async function pushRegister(){
-  if(document.readyState!=="complete")await new Promise(r=>addEventListener("load",r,{once:true}));
-  try{return await navigator.serviceWorker.register("sw.js");}
-  catch(e){await new Promise(r=>setTimeout(r,1000));return navigator.serviceWorker.register("sw.js");}
-}
-function pushReady(){return Promise.race([pushRegister().then(()=>navigator.serviceWorker.ready),new Promise((_,no)=>setTimeout(()=>no(new Error("sw timeout")),12000))]);}
-function urlBase64ToUint8Array(b64){
-  const pad="=".repeat((4-b64.length%4)%4);
-  const s=(b64+pad).replace(/-/g,"+").replace(/_/g,"/");
-  const bin=atob(s);const out=new Uint8Array(bin.length);
-  for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
-  return out;
-}
-function pushApi(path,body,force){
-  if(!pushConfigured()||!pushSub||(!force&&!pushOn()))return Promise.resolve(false);
-  const n=Math.max((parseInt(DB.get("coachPushSeq",0),10)||0)+1,Date.now());
-  DB.set("coachPushSeq",n);
-  let payload={seq:n,subscription:pushSub};
-  if(body)Object.assign(payload,body);
-  return fetch(PUSH_API+path,{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}).then(r=>r.ok).catch(()=>false);
-}
-function pushSchedule(ms){
-  if(!pushConfigured()||!pushOn())return Promise.resolve(false);
-  const delay=Math.max(0,Math.min(3600000,Math.round(ms)||0));
-  return pushApi("/schedule",{delayMs:delay});
-}
-function pushCancel(){return pushApi("/cancel",{});}
-function pushSync(){
-  if(!pushConfigured()||!pushOn()||!T.running||!T.endAt)return;
-  const rem=Math.max(0,T.endAt-Date.now());
-  // app visibile e quasi alla fine: suona l'app, niente doppio avviso
-  if(!document.hidden&&rem<=2500){T._pushCanc=true;pushCancel();}
-  else{T._pushCanc=false;pushSchedule(rem);}
-}
-document.addEventListener("visibilitychange",()=>{if(pushConfigured()&&pushOn()&&T.running)pushSync();});
-function pushRefreshUI(){
-  const on=pushOn();
-  pushToggle.setAttribute("aria-pressed",on?"true":"false");
-  pushToggle.textContent=on?"Avviso attivo":"Avviso a schermo bloccato";
-  pushTest.classList.toggle("hidden",!on);
-}
-function pushIsStandalone(){
-  try{return !!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;}catch(e){return false;}
-}
-async function pushInit(){
-  if(!pushConfigured())return;
-  pushRow.classList.remove("hidden");
-  pushRefreshUI();
-  if(!("serviceWorker" in navigator)||!("PushManager" in window))return;
-  let checked=false;
-  try{
-    const reg=await pushReady();
-    pushSub=await reg.pushManager.getSubscription();checked=true;
-  }catch(e){pushSub=null;}
-  if(pushOn()&&!checked){pushSetStatus("Avviso non pronto: chiudi e riapri l'app.");}
-  else if(pushOn()&&!pushSub){DB.set("coachPushOn",false);pushRefreshUI();pushSetStatus("Iscrizione non trovata: riattiva l'interruttore.");}
-  else if(pushOn()&&T.running){pushSync();}
-}
-pushToggle.onclick=async()=>{
-  if(!pushConfigured())return;
-  if(pushOn()){
-    await pushApi("/cancel",{},true);
-    DB.set("coachPushOn",false);
-    pushRefreshUI();
-    pushSetStatus("Avviso disattivato. Il timer continua a suonare con l'app aperta.");
-    return;
-  }
-  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
-    pushSetStatus("Notifiche non disponibili qui. Su iPhone serve iOS 16.4 o successivo e l'app aperta dalla sua icona. Se la stai già usando, non eliminare l'icona: prima fai Diario → Esporta.",true);
-    return;
-  }
-  if(!pushIsStandalone()&&/iPhone|iPad|iPod/.test(navigator.userAgent||"")&&navigator.standalone!==true){
-    pushSetStatus("Apri l'app dall'icona sulla Home: da una scheda di Safari non posso attivare le notifiche.");
-    return;
-  }
-  try{
-    const perm=await Notification.requestPermission();
-    if(perm!=="granted"){
-      pushSetStatus("Permesso negato. Per attivare l'avviso concedi le notifiche nelle impostazioni del telefono per questa app.");
-      return;
-    }
-    const reg=await pushReady();
-    if(!pushSub)pushSub=await reg.pushManager.getSubscription();
-    if(!pushSub)pushSub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(PUSH_VAPID)});
-    if(!pushSub)throw new Error("no subscription");
-    DB.set("coachPushOn",true);
-    const ok=await pushApi("/subscribe",{},true);
-    if(!ok){
-      DB.set("coachPushOn",false);
-      pushRefreshUI();
-      pushSetStatus("Non sono riuscito ad attivare l'avviso. Controlla la connessione (sei senza rete?) e riprova.");
-      return;
-    }
-    pushRefreshUI();
-    pushSetStatus("Attivo: a fine recupero ti avviso anche a schermo bloccato. La musica continua.");
-    if(T.running)pushSync();
-  }catch(e){
-    try{DB.set("coachPushOn",false);}catch(e2){}
-    pushRefreshUI();
-    pushSetStatus("Non sono riuscito ad attivare l'avviso. Riprova tra un attimo; se non va, prova ad aprire l'app dall'icona sulla Home.");
-  }
-};
-// Alla prima seduta, una volta sola
-function pushAsk(){
-  if(!pushConfigured()||pushOn()||DB.get("coachPushAsk",false)||!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)||Notification.permission==="denied"||(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!pushIsStandalone()))return;
-  DB.set("coachPushAsk",true);
-  const b=sheet("Vuoi l'avviso anche a schermo bloccato?",c=>{c.innerHTML="<p>A fine recupero ti arriva una notifica, anche se blocchi il telefono o apri un'altra app. Si cambia quando vuoi dalla freccia del timer.</p>";},"Attiva",()=>pushToggle.onclick());
-  sheetBtn(b,"Non ora",()=>b.remove());
-}
-pushTest.onclick=async()=>{
-  if(!pushOn())return;
-  if(T.running){pushSetStatus("Il recupero è in corso: fermalo prima di fare la prova.");return;}
-  pushSetStatus("Un attimo…");
-  const ok=await pushSchedule(10000);
-  pushSetStatus(ok?"Blocca lo schermo: l'avviso arriva tra 10 secondi.":"Prova non riuscita: controlla la connessione e riprova.");
-};
-
 /* ============ INIT ============ */
-refreshChips();restoreWorkout();renderWO();if(state.workout.length){restoreTimer();paintOpen();}pushInit();welcome();if(!document.querySelector(".sheet"))staleAsk();
-if("serviceWorker" in navigator&&/^http/.test(location.protocol))pushRegister().catch(()=>{}); // copia per aprirsi senza rete
+refreshChips();restoreWorkout();renderWO();if(state.workout.length){restoreTimer();paintOpen();}welcome();if(!document.querySelector(".sheet"))staleAsk();
+if("serviceWorker" in navigator&&/^http/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{})); // copia per aprirsi senza rete
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{});}catch(e){} // chiede al telefono di non cancellare il diario
 </script>
 </body>
