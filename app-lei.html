@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover, maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Coach">
+<meta name="apple-mobile-web-app-title" content="FitBrah">
 <meta name="theme-color" content="#0d0f10">
-<title>Coach · Fitness</title>
+<title>FitBrah</title>
 <style>
   :root{--bg:#0d0f10;--card:#1a1f17;--card2:#262d22;--line:#3a4333;--txt:#fff;--mut:#a9b1a4;
     --accent:#b2f035;--teal:#b2f035;--amber:#eeb150;--navy:#12160f;--good:#b2f035}
@@ -31,11 +31,13 @@
   .spin{display:inline-block;width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--teal);border-radius:50%;vertical-align:-3px;margin-right:8px;animation:sp 0.9s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
   a{color:var(--teal)}
+ @font-face{font-family:"FitBrahLogo";src:url("fonts/logo.woff2") format("woff2");font-display:block}
+ h1{font-family:"FitBrahLogo",sans-serif!important;font-weight:400!important}h1 span{color:#b2f035}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><div class="dot"></div><div><h1>Coach · Fitness</h1><p>Allenamento · Diario</p></div></div>
+  <div class="brand"><div class="dot"></div><div><h1>Fit<span>Brah</span></h1><p>Allenamento · Diario</p></div></div>
 </header>
 
 <div class="card" id="statusCard">

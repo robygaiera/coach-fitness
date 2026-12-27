@@ -1,6 +1,6 @@
 {
-  "name": "Coach · Fitness",
-  "short_name": "Coach",
+  "name": "FitBrah",
+  "short_name": "FitBrah",
   "id": "app.html",
   "start_url": "app.html",
   "scope": "./",
