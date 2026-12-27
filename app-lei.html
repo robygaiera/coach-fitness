@@ -409,7 +409,10 @@ const GRP={petto:"Petto",dorso:"Dorso",spalle:"Spalle",bicipiti:"Bicipiti",trici
 /* ============ STATO ============ */
 const state={obj:"ricomposizione",time:30,place:"palestra",focus:"Full body",workout:[],gear:new Set(["manubri","corpo","elastici","panca"])};
 (function(){const s=DB.get("coachState",{});if(s.obj)state.obj=s.obj;if(s.time)state.time=s.time;if(s.place)state.place=s.place;if(s.focus)state.focus=s.focus;if(s.gear)state.gear=new Set(s.gear);})();
-function save(){DB.set("coachState",{obj:state.obj,time:state.time,place:state.place,focus:state.focus,gear:[...state.gear]});}
+function save(){DB.set("coachState",{obj:state.obj,time:state.time,place:state.place,focus:state.focus,gear:[...state.gear]});saveWorkout();}
+function saveWorkout(){try{DB.set("coachWorkout",state.workout.map(it=>({name:it.ex?it.ex.n:"",sets:it.sets,reps:it.reps,rest:it.rest,fin:!!it.fin,log:(Array.isArray(it.log)?it.log:[]).map(l=>({w:l.w==null?"":String(l.w),r:l.r==null?"":String(l.r),done:!!l.done}))})));}catch(e){}}
+function clearSavedWorkout(){try{DB.set("coachWorkout",null);DB.set("coachTimer",null);}catch(e){}}
+function restoreWorkout(){try{const raw=DB.get("coachWorkout",null);if(!Array.isArray(raw))return false;const byName={};EX.forEach(e=>{byName[e.n]=e;});const out=[];raw.forEach(s=>{if(!s||typeof s!=="object")return;const ex=byName[s.name];if(!ex)return;let sets=parseInt(s.sets,10);if(!(sets>0))sets=3;sets=Math.min(sets,20);const srcLog=Array.isArray(s.log)?s.log:[];const log=[];for(let i=0;i<sets;i++){const l=srcLog[i]&&typeof srcLog[i]==="object"?srcLog[i]:{};log.push({w:l.w==null?"":String(l.w),r:l.r==null?"":String(l.r),done:!!l.done});}out.push({ex,sets,reps:s.reps==null?"":s.reps,rest:num(s.rest)>0?num(s.rest):60,fin:!!s.fin,log});});if(out.length){state.workout=out;return true;}}catch(e){}return false;}
 
 /* ============ BUILD ============ */
 function homeSet(){const g=new Set(state.gear);g.add("corpo");return g;}
@@ -425,7 +428,7 @@ function build(){
   if(o.fin&&state.time>=30){const f=pick("finisher",null,used);if(f)state.workout.push({ex:f,sets:3,reps:'30-45"',rest:30,fin:true,log:Array.from({length:3},()=>({w:"",r:"",done:false}))});}
   renderWO();save();
 }
-function swapEx(i){const it=state.workout[i],cur=it.ex,used=new Set(state.workout.map(w=>w.ex.n));used.delete(cur.n);const ex=pick(cur.g,cur.p,used)||pick(cur.g,null,used);if(!ex)return;const comp=ex.t==="comp",o=OBJ[state.obj];it.ex=ex;if(!it.fin){it.reps=comp?o.compRep:o.isoRep;it.rest=comp?o.compRest:o.isoRest;}renderWO();}
+function swapEx(i){const it=state.workout[i],cur=it.ex,used=new Set(state.workout.map(w=>w.ex.n));used.delete(cur.n);const ex=pick(cur.g,cur.p,used)||pick(cur.g,null,used);if(!ex)return;const comp=ex.t==="comp",o=OBJ[state.obj];it.ex=ex;if(!it.fin){it.reps=comp?o.compRep:o.isoRep;it.rest=comp?o.compRest:o.isoRest;}saveWorkout();renderWO();}
 window.swapEx=swapEx;
 
 /* ============ RENDER WORKOUT ============ */
@@ -465,8 +468,8 @@ function renderWO(){
   out.innerHTML=h;
   document.getElementById("saveSess").onclick=saveSession;
 }
-window.setLog=(i,si,f,v)=>{state.workout[i].log[si][f]=v;};
-window.toggleDone=(i,si,btn)=>{const l=state.workout[i].log[si];l.done=!l.done;btn.classList.toggle("on",l.done);if(l.done)startRest(state.workout[i].rest);};
+window.setLog=(i,si,f,v)=>{state.workout[i].log[si][f]=v;saveWorkout();};
+window.toggleDone=(i,si,btn)=>{const l=state.workout[i].log[si];l.done=!l.done;btn.classList.toggle("on",l.done);saveWorkout();if(l.done)startRest(state.workout[i].rest);};
 
 function saveSession(){
   const rec=DB.get("coachEx",{}),log=DB.get("coachLog",[]);
@@ -478,7 +481,7 @@ function saveSession(){
     if(ws.length){anyDone=true;const top=ws.reduce((a,b)=>b.w>=a.w?b:a);const hi=topRep(it.reps);const prev=rec[it.ex.n]||{};rec[it.ex.n]={w:top.w,r:top.r,date:s.d,ready:hi?ws.every(x=>x.r>=hi):false,best:Math.max(top.w,prev.best||0)};}
   });
   if(!anyDone){toast("Spunta almeno una serie ✓");return;}
-  log.push(s);DB.set("coachLog",log);DB.set("coachEx",rec);toast("Seduta salvata 💪");renderDiario();
+  log.push(s);DB.set("coachLog",log);DB.set("coachEx",rec);state.workout=[];clearSavedWorkout();renderWO();toast("Seduta salvata 💪");renderDiario();
 }
 
 /* ============ CONTROLLI ============ */
@@ -599,7 +602,7 @@ document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchTab(b.dataset.t
 let toastT;function toast(m){const el=document.getElementById("toast");el.textContent=m;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),1600);}
 
 /* ============ TIMER ============ */
-const T={dur:90,left:90,running:false,endAt:0,tick:null,wake:null,ac:null};
+const T={dur:90,left:90,running:false,endAt:0,mode:"idle",tick:null,wake:null,ac:null};
 const clock=document.getElementById("clock"),toggleBtn=document.getElementById("toggle"),dock=document.getElementById("dock"),tlabel=document.getElementById("tlabel");
 function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type=DB.get("audioMode","ambient");}catch(e){}if(!T.ac){try{T.ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(T.ac&&T.ac.state==="suspended")T.ac.resume();primeAudio();}
 document.body.addEventListener("pointerdown",unlockAudio);
@@ -614,15 +617,17 @@ async function wakeOn(){try{if("wakeLock"in navigator)T.wake=await navigator.wak
 function wakeOff(){try{if(T.wake){T.wake.release();T.wake=null;}}catch(e){}}
 function paint(){clock.textContent=fmt(Math.max(0,T.left));}
 function setDur(s){T.dur=s;if(!T.running){T.left=s;paint();}hl(s);}
+function saveTimer(){try{DB.set("coachTimer",{dur:T.dur,left:T.left,running:!!T.running,endAt:T.endAt||0,mode:T.mode||(T.running?"running":"idle")});}catch(e){}}
+function restoreTimer(){try{const s=DB.get("coachTimer",null);if(!s||typeof s!=="object")return;const dur=num(s.dur)>0?num(s.dur):90;T.dur=dur;let left=s.left==null?dur:num(s.left);if(!(left>=0))left=dur;left=Math.min(left,86400);const mode=s.mode||(s.running?"running":"idle");if(mode==="finished"){T.mode="finished";T.left=0;T.running=false;T.endAt=0;clock.classList.add("done");dock.classList.add("ring");tlabel.textContent="✅ Recupero finito!";toggleBtn.textContent="Start";toggleBtn.classList.remove("pause");hl(dur);paint();return;}if(mode==="running"&&num(s.endAt)>0){const rem=Math.round((num(s.endAt)-Date.now())/1e3);if(rem<=0){T.mode="finished";T.left=0;T.running=false;T.endAt=num(s.endAt);clock.classList.add("done");dock.classList.add("ring");tlabel.textContent="✅ Recupero finito!";toggleBtn.textContent="Start";toggleBtn.classList.remove("pause");hl(dur);paint();saveTimer();return;}T.left=rem;T.endAt=num(s.endAt);T.mode="running";hl(dur);startTimer();return;}T.mode=mode==="paused"?"paused":"idle";T.left=left;T.running=false;T.endAt=0;hl(dur);if(T.mode==="paused")tlabel.textContent="In pausa";paint();}catch(e){}}
 function startRest(s){unlockAudio();setDur(s);T.left=s;startTimer();}
 window.startRest=startRest;
-function startTimer(){if(T.running)return;clock.classList.remove("done");dock.classList.remove("ring");T.running=true;toggleBtn.textContent="Pausa";toggleBtn.classList.add("pause");tlabel.textContent="Recupero in corso";T.endAt=Date.now()+T.left*1e3;wakeOn();T._lt=null;T.tick=setInterval(()=>{T.left=Math.round((T.endAt-Date.now())/1e3);if(T.left<=0){T.left=0;paint();finish();}else{if(T.left<=3&&T.left!==T._lt){T._lt=T.left;tickSound();}paint();}},200);paint();}
-function pauseTimer(){T.running=false;clearInterval(T.tick);toggleBtn.textContent="Start";toggleBtn.classList.remove("pause");tlabel.textContent="In pausa";wakeOff();}
-function finish(){clearInterval(T.tick);T.running=false;toggleBtn.textContent="Start";toggleBtn.classList.remove("pause");clock.classList.add("done");dock.classList.add("ring");tlabel.textContent="✅ Recupero finito!";playAlarm();wakeOff();setTimeout(()=>{T.left=T.dur;paint();clock.classList.remove("done");tlabel.textContent="Recupero";},4500);}
+function startTimer(){if(T.running)return;clock.classList.remove("done");dock.classList.remove("ring");T.running=true;toggleBtn.textContent="Pausa";toggleBtn.classList.add("pause");tlabel.textContent="Recupero in corso";T.endAt=Date.now()+T.left*1e3;T.mode="running";saveTimer();wakeOn();T._lt=null;T.tick=setInterval(()=>{T.left=Math.round((T.endAt-Date.now())/1e3);if(T.left<=0){T.left=0;paint();finish();}else{if(T.left<=3&&T.left!==T._lt){T._lt=T.left;tickSound();}paint();}},200);paint();}
+function pauseTimer(){if(T.running&&T.endAt)T.left=Math.max(0,Math.round((T.endAt-Date.now())/1e3));T.running=false;clearInterval(T.tick);toggleBtn.textContent="Start";toggleBtn.classList.remove("pause");tlabel.textContent="In pausa";wakeOff();T.mode="paused";saveTimer();}
+function finish(){clearInterval(T.tick);T.running=false;T.mode="finished";saveTimer();toggleBtn.textContent="Start";toggleBtn.classList.remove("pause");clock.classList.add("done");dock.classList.add("ring");tlabel.textContent="✅ Recupero finito!";playAlarm();wakeOff();setTimeout(()=>{if(T.running)return;T.left=T.dur;T.mode="idle";paint();clock.classList.remove("done");tlabel.textContent="Recupero";saveTimer();},4500);}
 toggleBtn.onclick=()=>{unlockAudio();T.running?pauseTimer():(T.left<=0&&(T.left=T.dur),startTimer());};
-document.getElementById("minus").onclick=()=>{T.left=Math.max(5,T.left-15);if(T.running)T.endAt=Date.now()+T.left*1e3;paint();};
-document.getElementById("plus").onclick=()=>{T.left+=15;if(T.running)T.endAt=Date.now()+T.left*1e3;paint();};
-document.getElementById("reset").onclick=()=>{pauseTimer();T.left=T.dur;clock.classList.remove("done");dock.classList.remove("ring");tlabel.textContent="Recupero";paint();};
+document.getElementById("minus").onclick=()=>{T.left=Math.max(5,T.left-15);if(T.running)T.endAt=Date.now()+T.left*1e3;paint();saveTimer();};
+document.getElementById("plus").onclick=()=>{T.left+=15;if(T.running)T.endAt=Date.now()+T.left*1e3;paint();saveTimer();};
+document.getElementById("reset").onclick=()=>{pauseTimer();T.left=T.dur;T.mode="idle";clock.classList.remove("done");dock.classList.remove("ring");tlabel.textContent="Recupero";paint();saveTimer();};
 const PRE=[45,60,75,90,120,150,180];
 (function(){const el=document.getElementById("presetsT");
 var am=document.createElement("div");am.className="pchip";am.style.color="var(--amber)";am.style.borderColor="var(--amber)";
@@ -631,12 +636,12 @@ am.textContent=amLabel();
 am.onclick=function(){var nm=DB.get("audioMode","ambient")==="ambient"?"playback":"ambient";DB.set("audioMode",nm);try{if(navigator.audioSession)navigator.audioSession.type=nm;}catch(e){}am.textContent=amLabel();toast(nm==="playback"?"Suona anche in silenzioso (ferma la musica)":"Convive con la musica (muto se in silenzioso)");};
 el.appendChild(am);
 const tb=document.createElement("div");tb.className="pchip";tb.style.color="var(--teal)";tb.style.borderColor="var(--teal)";tb.textContent="🔊 Prova";tb.onclick=()=>{unlockAudio();playAlarm();};el.appendChild(tb);
-PRE.forEach(s=>{const c=document.createElement("div");c.className="pchip";c.dataset.s=s;c.textContent=s>=60?fmt(s):s+"s";c.onclick=()=>{unlockAudio();setDur(s);T.left=s;paint();};el.appendChild(c);});})();
+PRE.forEach(s=>{const c=document.createElement("div");c.className="pchip";c.dataset.s=s;c.textContent=s>=60?fmt(s):s+"s";c.onclick=()=>{unlockAudio();setDur(s);T.left=s;paint();saveTimer();};el.appendChild(c);});})();
 function hl(s){document.querySelectorAll(".pchip").forEach(c=>c.classList.toggle("on",+c.dataset.s===s));}
 setDur(90);
 
 /* ============ INIT ============ */
-refreshChips();renderWO();
+refreshChips();restoreWorkout();renderWO();restoreTimer();
 </script>
 </body>
 </html>
