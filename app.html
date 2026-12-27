@@ -35,10 +35,19 @@
   section{padding:14px 18px 0;display:none}section.on{display:block}
   .hero{font-size:31px;line-height:1.2;font-weight:400;margin:4px 0 18px;letter-spacing:-.2px}.hero b{font-weight:700}
   .tip1{font-size:14px;line-height:1.4;color:#d3dacb;margin:-4px 4px 12px}.tip1 b{color:#fff}
-  .params{display:none;background:var(--glass);border:1px solid rgba(255,255,255,.07);border-radius:26px;padding:16px;margin-bottom:14px}
+  .params{display:none;padding:4px 16px 16px}
   #allena.open .params{display:block}
-  #allena.has-wo .hero,#allena.has-wo .tip1,#allena.has-wo:not(.mk) #askbar,#allena.has-wo:not(.mk) .params,#allena.has-wo:not(.mk) #setup,#allena:not(.has-wo) #newBtn,#allena.has-wo #weekBox:not(.q){display:none}
-  #allena.mk #newBtn{margin-bottom:16px}
+  #allena.has-wo .hero,#allena.has-wo .tip1,#allena.has-wo:not(.mk) #sub,#allena.has-wo:not(.mk) #setup,#allena:not(.has-wo) #newBtn,#allena.has-wo #weekBox:not(.q){display:none}
+  /* Tre livelli: sotto-menu (righe leggere), consiglio (lime pieno), alternativa (neutra). A seduta aperta stanno tutti nel riquadro "Crea" */
+  #allena.mk #neu{border:1px solid rgba(178,240,53,.4);border-radius:32px;background:rgba(10,12,10,.5);padding:0 8px 8px;margin:0 0 16px}
+  #allena.mk #newBtn{border-color:transparent;background:none;margin:0 -8px 4px;width:calc(100% + 16px)}
+  .sub{border-radius:22px;background:rgba(255,255,255,.06);margin:0 0 12px;overflow:hidden}
+  .subrow{width:100%;display:flex;align-items:center;gap:12px;min-height:52px;padding:7px 16px;border:0;background:none;color:#fff;text-align:left;cursor:pointer;scroll-margin-top:calc(12px + env(safe-area-inset-top))}
+  .subrow>span{flex:1;min-width:0;font-size:15px;font-weight:500}.subrow em{display:block;font-style:normal;font-size:13px;color:#c6cebe}
+  .subrow>.ic:first-child{width:20px;height:20px;color:#c6cebe}.subrow>.ic:last-child{width:18px;height:18px;color:#c6cebe;transition:transform .2s}
+  .subrow[aria-expanded="true"]>.ic:first-child{color:var(--lime)}.subrow[aria-expanded="true"]>.ic:last-child{transform:rotate(180deg)}
+  .subrow:focus-visible{outline:2px solid var(--lime);outline-offset:-3px;border-radius:22px}#othBtn{border-top:1px solid rgba(255,255,255,.1)}
+  .or{display:flex;align-items:center;gap:12px;margin:10px 8px;font-size:13.5px;line-height:18px;color:#c6cebe}.or:before,.or:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.16)}
   .field label,.flabel{display:block;font-size:13px;font-weight:500;color:#d3dacb;margin:0 0 7px 2px}
   .field+.field{margin-top:13px}
   .chips{display:flex;flex-wrap:wrap;gap:7px}
@@ -198,10 +207,11 @@
   @media(max-width:360px){.hero{font-size:27px}.dock{padding-left:8px;padding-right:8px}.timerbox{padding-left:13px;padding-right:8px}.clock{font-size:24px}.tctrl{gap:4px}.tbtn{min-width:36px;font-size:13px;padding:0 3px}.tbtn.go{min-width:54px}.phead h2{font-size:19px}.ex .name{font-size:17px}}
   @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
 .wk.in.cover{margin-top:12px}
-  .next{border-radius:28px;padding:18px 16px 16px;margin:0 0 12px;background:var(--lime);color:var(--ink)}
-  .next .eye{font-size:14.5px;font-weight:500}.next .ttl{font-size:26px;line-height:1.16;font-weight:600;margin:5px 0 6px}.next .inf{font-size:15px;line-height:1.45;font-weight:500}.next .btn{width:100%;min-height:54px;margin-top:16px;background:#060707;color:#fff;font-size:17px}
+  .next{border-radius:28px;padding:18px 16px 16px;margin:0;background:var(--lime);color:var(--ink)}
+  .next .eye{font-size:14.5px;font-weight:500}.next .eye b{font-weight:700}.next .ttl{font-size:26px;line-height:1.16;font-weight:600;margin:5px 0 6px}.next .inf{font-size:15px;line-height:1.45;font-weight:500}.next .btn{width:100%;min-height:54px;margin-top:16px;background:#060707;color:#fff;font-size:17px}
   .freebtn.oth{margin-bottom:10px}.freebtn.oth>.ic{transition:transform .2s}.freebtn.oth[aria-expanded="true"]>.ic{transform:rotate(180deg)}
-  #other{margin:4px 0 16px;scroll-margin-top:calc(12px + env(safe-area-inset-top))}#other h3{margin:12px 0 10px;font-size:15.5px;font-weight:600}#other .hscroll{margin-bottom:12px}
+  .freebtn.sec{border-color:rgba(255,255,255,.2);background:none}.freebtn.sec .round{background:rgba(255,255,255,.1);color:#fff}#allena.mk .freebtn.sec,#allena.mk #weekBox{margin-bottom:0}#allena.mk #weekBox{margin-top:8px}
+  #other{padding:0 16px 16px}#other .hscroll{margin-left:-16px;margin-right:-16px;padding:0 16px}#other h3{margin:12px 0 10px;font-size:15.5px;font-weight:600}#other .hscroll{margin-bottom:12px}
   #other .plan{min-height:212px}#other .plan.mine{flex:none;min-height:0}#other .plan.mine .ttl{margin:6px 0 8px}
   .dock.nosess .timerbox{display:none}
   .say{margin-top:3px;font-size:14px;line-height:1.4;color:#d3dacb}.say b{color:#fff}
@@ -262,14 +272,16 @@
 (function(){var PASS="Azzurr02k26!";var g=document.getElementById("authGate");if(localStorage.getItem("coachOK")==="1"){g.remove();return;}var H=document.documentElement,V=window.visualViewport,still=function(){window.scrollTo(0,0);var b=document.getElementById("authBtn"),l=g.firstElementChild,up=V?b.offsetTop+b.offsetHeight+12-V.height:0;g.style.setProperty("--up",Math.max(0,Math.min(up,l.offsetTop-12))+"px");};H.classList.add("locked");if(V){V.addEventListener("resize",still);V.addEventListener("scroll",still);}function open(){document.getElementById("authPw").blur();if(V){V.removeEventListener("resize",still);V.removeEventListener("scroll",still);}H.classList.remove("locked");g.remove();window.scrollTo(0,0);}function t(){if(document.getElementById("authPw").value===PASS){localStorage.setItem("coachOK","1");open();}else{document.getElementById("authErr").textContent="Password errata";}}document.getElementById("authBtn").onclick=t;document.getElementById("authPw").addEventListener("keydown",function(e){if(e.key==="Enter")t();});})();
 </script>
 <div class="statusfade"></div>
-<header><div class="brand"><div class="round"><svg class="ic" aria-hidden="true"><use href="#i-weight"/></svg></div><h1 class="logo" aria-label="GRAFIT.">GRA<span>FIT.</span></h1><span class="ver">v0.306</span></div></header>
+<header><div class="brand"><div class="round"><svg class="ic" aria-hidden="true"><use href="#i-weight"/></svg></div><h1 class="logo" aria-label="GRAFIT.">GRA<span>FIT.</span></h1><span class="ver">v0.307</span></div></header>
 
 <!-- ALLENA -->
 <section id="allena" class="on">
   <div class="hero">Un passo più vicino<br>ai <b>tuoi obiettivi</b></div>
-  <p class="tip1" id="tip1" hidden><b>La prima seduta è già pronta: premi Inizia.</b> Se vuoi cambiarla, usa le due voci qui sotto.</p>
-  <button class="freebtn oth" id="newBtn" type="button" aria-expanded="false" aria-controls="setup"><span class="round"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span><span>Crea una nuova seduta<em>Dal piano, su misura o libera</em></span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button>
-  <button class="freebtn oth" id="askbar" type="button" aria-expanded="false" aria-controls="params"><span class="round"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></span><span>Imposta i parametri<em id="askSub"></em></span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button>
+  <p class="tip1" id="tip1" hidden><b>La prima seduta è già pronta: premi Inizia.</b> Le due voci qui sotto servono solo se vuoi cambiarla.</p>
+  <div id="neu">
+  <button class="freebtn oth" id="newBtn" type="button" aria-expanded="false" aria-controls="sub setup"><span class="round"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span><span>Crea una nuova seduta<em>Dal piano, su misura o libera</em></span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button>
+  <div class="sub" id="sub">
+    <button class="subrow" id="askbar" type="button" aria-expanded="false" aria-controls="params"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span>Imposta i parametri<em id="askSub"></em></span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button>
   <div class="params" id="params">
     <div class="field"><div class="flabel">Obiettivo</div><div class="chips" id="obj"></div></div>
     <div class="field"><div class="flabel">Tempo</div><div class="chips" id="time"></div><div class="mini hidden" id="timeHint" style="margin-top:8px"></div></div>
@@ -278,8 +290,7 @@
     <div class="field homegear" id="extraWrap"><div class="flabel">Polpacci e core a fine seduta</div><div class="chips" id="extra"></div></div>
     <div class="field homegear" id="gearWrap"><div class="flabel">Attrezzatura a casa</div><div class="chips" id="gear"></div></div>
   </div>
-  <div id="setup">
-    <button class="freebtn oth" id="othBtn" type="button" aria-expanded="false" aria-controls="other"><span class="round"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></span><span>Perfeziona la seduta<em>Altra seduta o altri muscoli</em></span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button>
+    <button class="subrow" id="othBtn" type="button" aria-expanded="false" aria-controls="other"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg><span>Perfeziona la seduta<em>Altra seduta o altri muscoli</em></span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button>
     <div id="other" hidden>
       <h3 id="othPlan">Dal piano</h3>
       <div class="hscroll" id="cards"></div>
@@ -288,9 +299,13 @@
       <select id="focus" hidden></select>
       <div class="plan mine"><div class="eye" id="mainEye"></div><div class="ttl" id="mainTtl"></div><div class="inf" id="mainInf"></div><button class="btn" id="build">Genera seduta <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
     </div>
+  </div>
+  <div id="setup">
     <div class="next" id="nextCard"></div>
-    <button class="freebtn" id="freeBtn" type="button"><span class="round"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><span>Allenamento libero<em>Scegli tu esercizi e serie</em></span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    <div class="or">oppure</div>
+    <button class="freebtn sec" id="freeBtn" type="button"><span class="round"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><span>Allenamento libero<em>Scegli tu esercizi e serie</em></span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
     <div class="wk" id="weekBox"></div>
+  </div>
   </div>
   <div id="out"></div>
 </section>
@@ -1369,7 +1384,7 @@ window.weekAct=a=>{
   if(a==="keep"||a==="vary"){const s=weekNow();if(a==="vary")varyAccessories();putWeek({w:1,ws:null,w0:null,wn:0,post:false,light:false,cyc:s.cyc});weekChanged(a==="vary"?"Accessori cambiati, i primi due restano":"Si riparte con gli stessi esercizi");}
 };
 const WDO={1:"Trova i carichi giusti",2:"Segui i suggerimenti",3:"Spingi, sempre pulito",4:"Scarico: metà serie, 10% di kg in meno"};
-function weekHtml(){
+function weekHtml(brief){ // brief: solo la domanda, senza la spiegazione della settimana
   const s=weekNow(),b=(a,t)=>'<button class="chip small" onclick="weekAct(\''+a+'\')">'+t+'</button>';let x="";
   if(s.end)x='<p>Hai finito un ciclo. I primi due esercizi restano, così misuri i progressi. E gli altri?</p><div class="chips">'+b("keep","Continua uguale")+b("vary","Varia gli accessori")+'</div>';
   else if(s.w===4&&!s.post)x='<div class="chips">'+b("post","Mi sento bene, rimanda")+'</div>';
@@ -1378,8 +1393,8 @@ function weekHtml(){
   if(s.short!=null){const n=planNow(),p=n.P[n.nx],k=s.of;x='<p>Hai fatto '+s.short+(s.short===1?' seduta':' sedute')+' su '+k+(s.short>=k/2?': va bene.':'.')+(p&&!bestToday()?' Riparti da <b>'+p[0]+' '+p[1]+'</b>, senza recuperare tutto insieme.':'')+'</p>'+x;}
   if(prefs.days>4&&thinGear())x+='<p>'+(thinGear()==="bare"?'Senza attrezzi il piano ha 4 sedute: due allenamenti per tutto il corpo, alternati. Per quasi tutti 3 giorni bastano.':'Con il solo kettlebell il piano ha 4 sedute: due per la parte sopra e due per le gambe.')+'</p>';
   x+=hurtAsk();
-  return'<div class="wkh"><b>Settimana '+s.w+' di 4</b><span>'+Math.min(s.wn,weekNeed(s.ws))+' di '+weekNeed(s.ws)+(prefs.days===1?" seduta":" sedute")+'</span></div><div class="wkb" aria-hidden="true">'+[1,2,3,4].map(i=>'<i class="'+(i<s.w?"on":i===s.w?"on now":"")+'"></i>').join("")+'</div>'
-    +'<p>'+(s.back?"Bentornato dopo "+s.back+" giorni: si riparte piano. ":"")+WDO[s.w]+'. Fermati quando potresti farne ancora <b>'+risOf(s.w)+'</b>.</p>'+(rampOn(s)&&s.w<4?'<p>'+(prefs.lv===1&&!getCycle().rv?'Ti alleni da poco e hai scelto '+prefs.days+' giorni':'Hai aumentato i giorni')+': per questo ciclo una serie in meno per esercizio, quindi sedute più corte del tempo scelto.</p>':s.w===1&&s.light?'<p>Per iniziare, una serie in meno per esercizio: le sedute durano meno del tempo scelto. Dalla settimana 2 tornano piene.</p>':'')+x;
+  return'<div class="wkh"><b>Settimana '+s.w+' di 4</b><span>'+Math.min(s.wn,weekNeed(s.ws))+' di '+weekNeed(s.ws)+(prefs.days===1?" seduta":" sedute")+'</span></div>'+(brief?"":'<div class="wkb" aria-hidden="true">'+[1,2,3,4].map(i=>'<i class="'+(i<s.w?"on":i===s.w?"on now":"")+'"></i>').join("")+'</div>'
+    +'<p>'+(s.back?"Bentornato dopo "+s.back+" giorni: si riparte piano. ":"")+WDO[s.w]+'. Fermati quando potresti farne ancora <b>'+risOf(s.w)+'</b>.</p>'+(rampOn(s)&&s.w<4?'<p>'+(prefs.lv===1&&!getCycle().rv?'Ti alleni da poco e hai scelto '+prefs.days+' giorni':'Hai aumentato i giorni')+': per questo ciclo una serie in meno per esercizio, quindi sedute più corte del tempo scelto.</p>':s.w===1&&s.light?'<p>Per iniziare, una serie in meno per esercizio: le sedute durano meno del tempo scelto. Dalla settimana 2 tornano piene.</p>':''))+x;
 }
 
 /* --- serie di avvicinamento --- */
@@ -2022,7 +2037,7 @@ function planNow(){
 // Una sola seduta in primo piano: la più adatta oggi oppure la prossima. Le altre stanno nel riquadro chiuso appena sopra
 function drawPlans(){
   const cs=document.getElementById("cards"),nc=document.getElementById("nextCard"),best=bestToday(),N=planNow(),n=N.P.length,top=best&&best.q>=.6?best.i:-1,on=top>=0?top:N.nx,p0=N.P[on];cs.innerHTML="";
-  nc.innerHTML='<div class="eye">'+(top>=0&&top!==N.nx?'Più adatta oggi':'Prossima seduta')+'</div><div class="ttl">'+p0[0]+' · '+p0[1]+'</div><div class="inf">'+planInfo(p0[2],p0[3],p0[4]).replace("≈","circa").replace(/:<br>/g,": ").replace(/attrezzi<br>/,"attrezzi ").replace(/<br>/g," · ")+' · '+(state.place==="casa"?"Casa":"Palestra")+'</div><button class="btn" id="nextGo">Inizia</button>';
+  const info=planInfo(p0[2],p0[3],p0[4]),no=(best&&top<0)||/^(Oggi meglio|Servono)|Poco adatta/.test(info);nc.innerHTML='<div class="eye">'+(no?'Prossima del piano':'<b>Ti consigliamo</b> · '+(top>=0&&top!==N.nx?'più adatta oggi':'prossima del piano'))+'</div><div class="ttl">'+p0[0]+' · '+p0[1]+'</div><div class="inf">'+info.replace("≈","circa").replace(/:<br>/g,": ").replace(/attrezzi<br>/,"attrezzi ").replace(/<br>/g," · ")+' · '+(state.place==="casa"?"Casa":"Palestra")+'</div><button class="btn" id="nextGo">Inizia</button>';
   document.getElementById("nextGo").onclick=()=>loadPreset(p0[2],p0[3],p0[4]);
   N.P.map((p,k)=>(N.nx+k)%n).filter(i=>i!==on).forEach(i=>{const p=N.P[i],d=document.createElement("div");d.className="plan"+(N.did[i]?" did":"");d.innerHTML='<div class="eye">'+(N.did[i]?ic("check")+' Fatta':N.nx===i?'<b>Prossima</b>':'Da fare')+'</div><div class="ttl">'+p[0]+'<br>'+p[1]+'</div><div class="inf">'+planInfo(p[2],p[3],p[4])+'</div><button class="btn">Inizia '+ic("arrow")+'</button>';d.querySelector("button").onclick=()=>loadPreset(p[2],p[3],p[4]);cs.appendChild(d);});
 }
@@ -2038,7 +2053,7 @@ function paintTime(){ // durata e cardio dipendono anche dal tipo di seduta
 }
 function refreshSetup(){
   const tm=paintTime();
-  const has=!!state.workout.length,o=OBJ[state.obj];{const w=document.getElementById("weekBox"),h=weekHtml(),S=document.getElementById("setup");w.innerHTML=h;const q=/class="chips"/.test(h)&&!/'post'/.test(h);w.classList.toggle("q",q);if(q)S.insertBefore(w,document.getElementById("nextCard"));else S.appendChild(w);}document.getElementById("extraWrap").classList.toggle("hidden",tm>=90||(state.focus!=="Full body"&&!plans().some(p=>p[2]==="Full body")));
+  const has=!!state.workout.length,o=OBJ[state.obj];{const w=document.getElementById("weekBox"),h=weekHtml(),q=/class="chips"/.test(h)&&!/'post'/.test(h),sb=document.getElementById("sub");w.innerHTML=q?weekHtml(true):h;w.classList.toggle("q",q);if(q&&!has)sb.before(w);else document.getElementById("setup").appendChild(w);}document.getElementById("extraWrap").classList.toggle("hidden",tm>=90||(state.focus!=="Full body"&&!plans().some(p=>p[2]==="Full body")));
   document.getElementById("askSub").textContent=o.label+" · "+tm+" min · "+(state.place==="casa"?"Casa":"Palestra");
   if(has&&prefs.tip){delete prefs.tip;savePrefs();}document.getElementById("tip1").hidden=!prefs.tip; // aiuto della prima volta: via per sempre con la prima seduta avviata
   document.getElementById("mainEye").textContent="Su misura · "+o.label;document.getElementById("mainTtl").textContent=fName(state.focus);document.getElementById("mainInf").innerHTML=planInfo(state.focus,state.obj,"");drawPlans();
@@ -2062,7 +2077,7 @@ document.getElementById("build").onclick=()=>askReplace(()=>build());
 /* ============ DIARIO ============ */
 function spark(vals){if(vals.length<2)return"";const w=200,h=40,mn=Math.min(...vals),mx=Math.max(...vals),rng=mx-mn||1;const pts=vals.map((v,i)=>(i/(vals.length-1)*w).toFixed(1)+","+(h-((v-mn)/rng)*(h-6)-3).toFixed(1)).join(" ");return'<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="40" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="#b2f035" stroke-width="2"/></svg>';}
 const DATA_KEYS=["coachState","coachLog","coachEx","coachBW","coachWater","coachProtein","coachProfile","coachPrefs","coachCycle","coachProg"];
-function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:"0.306",data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="grafit-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);DB.set("coachBackup",today());toast("Backup esportato");if(document.getElementById("diario").classList.contains("on"))renderDiario();}
+function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:"0.307",data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="grafit-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);DB.set("coachBackup",today());toast("Backup esportato");if(document.getElementById("diario").classList.contains("on"))renderDiario();}
 function importData(file){const r=new FileReader();r.onload=function(){try{const j=JSON.parse(r.result);const d=(j&&j.data)?j.data:j;if(d.coachLog!=null)if(d.coachProg==null||d.coachCycle==null)["coachProg","coachCycle"].forEach(function(key){localStorage.removeItem(key);});DATA_KEYS.forEach(function(key){if(d[key]!=null)DB.set(key,d[key]);});DB.set("coachBackup",today());toast("Diario importato");setTimeout(function(){location.reload();},700);}catch(e){toast("File non valido");}};r.readAsText(file);}
 // Il diario sta solo sul telefono: ogni 4 settimane, a fine ciclo, propone una copia
 function backAge(){const L=DB.get("coachLog",[]);if(!L.length)return 0;const f=L.map(x=>x.d).sort()[0],b=DB.get("coachBackup",null);return daysSince(b&&b>f?b:f);}
@@ -2175,7 +2190,7 @@ function renderPiano(){
   ];
   h+='<div class="card" id="profCard"><h3>Il tuo profilo</h3><div id="profForm"></div></div>';
   h+='<div class="card"><h3>Il metodo</h3>';info.forEach(x=>{h+='<details class="acc"><summary>'+x[0]+'</summary><div class="bd">'+x[1]+'</div></details>';});h+='</div>';
-  h+='<div class="card"><h3>L\'app</h3><details class="acc"><summary>Installa su iPhone</summary><div class="bd">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e, dopo la prima apertura con internet, funziona anche senza rete.<span id="offSt"></span> Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.</div></details><div class="mini">Versione 0.306 · '+EX.length+' esercizi</div></div>';
+  h+='<div class="card"><h3>L\'app</h3><details class="acc"><summary>Installa su iPhone</summary><div class="bd">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e, dopo la prima apertura con internet, funziona anche senza rete.<span id="offSt"></span> Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.</div></details><div class="mini">Versione 0.307 · '+EX.length+' esercizi</div></div>';
   el.innerHTML=h;offState();{const F=document.getElementById("profForm");profileForm(F);chipsIn(F,"Quanto pesa il tuo bilanciere vuoto?",[10,15,20].map(x=>[x,x+" kg"]),v=>(num(prefs.bar)||20)===v,v=>{setPref("bar",v);state.workout.forEach((x,i)=>paintWarm(i));});
     if(prefs.off.length){const d=document.createElement("div");d.className="field";d.innerHTML='<div class="flabel">Tolti perché davano fastidio. Tocca per rimettere</div><div class="chips"></div>';prefs.off.forEach(n=>{const b=document.createElement("button");b.className="chip small";b.textContent=n;b.onclick=()=>tapBack(n);d.lastChild.appendChild(b);});F.appendChild(d);}}
 }
