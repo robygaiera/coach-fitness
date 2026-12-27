@@ -34,7 +34,7 @@
   .ver{font-size:13px;font-weight:700;color:#2a1c02;background:linear-gradient(100deg,#e39d35,#f3c26d);border-radius:20px;padding:6px 13px}
   section{padding:14px 18px 0;display:none}section.on{display:block}
   .hero{font-size:31px;line-height:1.2;font-weight:400;margin:4px 0 18px;letter-spacing:-.2px}.hero b{font-weight:700}
-  .askbar{width:100%;display:flex;align-items:center;gap:11px;padding:5px;border-radius:32px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.11);color:#e3e8dd;font-size:14.5px;font-weight:500;text-align:left;cursor:pointer;margin-bottom:14px}
+  .askbar{width:100%;display:flex;align-items:center;gap:11px;padding:5px;border-radius:32px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.11);color:#e3e8dd;font-size:14.5px;font-weight:500;text-align:left;cursor:pointer;margin-bottom:14px;scroll-margin-top:calc(14px + env(safe-area-inset-top))}
   .askbar>span:nth-child(2){flex:1;min-width:0}
   .askbar[aria-expanded="true"] .round:last-child{background:#fff}
   .params{display:none;background:var(--glass);border:1px solid rgba(255,255,255,.07);border-radius:26px;padding:16px;margin-bottom:14px}
@@ -218,7 +218,7 @@
 (function(){var PASS="Azzurr02k26!";var g=document.getElementById("authGate");if(localStorage.getItem("coachOK")==="1"){g.remove();return;}function t(){if(document.getElementById("authPw").value===PASS){localStorage.setItem("coachOK","1");g.remove();}else{document.getElementById("authErr").textContent="Password errata";}}document.getElementById("authBtn").onclick=t;document.getElementById("authPw").addEventListener("keydown",function(e){if(e.key==="Enter")t();});})();
 </script>
 <div class="statusfade"></div>
-<header><div class="brand"><div class="round"><svg class="ic" aria-hidden="true"><use href="#i-weight"/></svg></div><h1 class="logo" aria-label="GRAFIT.">GRA<span>FIT.</span></h1><span class="ver">v0.27</span></div></header>
+<header><div class="brand"><div class="round"><svg class="ic" aria-hidden="true"><use href="#i-weight"/></svg></div><h1 class="logo" aria-label="GRAFIT.">GRA<span>FIT.</span></h1><span class="ver">v0.271</span></div></header>
 
 <!-- ALLENA -->
 <section id="allena" class="on">
@@ -1419,7 +1419,8 @@ function profileForm(host){
 }
 function sheet(title,fill,btn,cb){const s=document.createElement("div");s.className="sheet";s.setAttribute("role","dialog");s.setAttribute("aria-modal","true");s.setAttribute("aria-label",title);const b=document.createElement("div");b.className="sheetbox";const t=document.createElement("h2");t.textContent=title;const c=document.createElement("div");c.className="mini";const k=document.createElement("button");k.className="btn teal";k.textContent=btn;k.onclick=()=>{s.remove();if(cb)cb();};b.append(t,c,k);s.appendChild(b);fill(c);document.body.appendChild(s);return s;}
 window.showStop=()=>sheet("Quando fermarsi",c=>{c.innerHTML=STOP_HTML;},"Ho capito");
-function toTop(){window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});} // a fine primo avvio si riparte dalla cima
+const glide=()=>matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
+function toTop(){window.scrollTo({top:0,behavior:glide()});} // a fine primo avvio si riparte dalla cima
 function welcome(){
   const ask=()=>{if(prefs.setup&&!(oldDumb()&&!prefs.dumb&&!prefs.dumbAsk))return;sheet(prefs.setup?"Una domanda sui manubri":"Tre domande veloci",c=>{const p=document.createElement("p");p.textContent=prefs.setup?"Serve per proporti i kg giusti. Il diario non cambia.":"Servono per scegliere esercizi e carichi. Puoi anche lasciare così: si cambia quando vuoi nella scheda Piano.";c.appendChild(p);profileForm(c);},"Continua",()=>{const first=!prefs.setup;prefs.setup=true;if(oldDumb())prefs.dumbAsk=true;savePrefs();if(first)toTop();});};
   if(prefs.ok){ask();return;}
@@ -1429,7 +1430,7 @@ function welcome(){
 /* ============ CONTROLLI ============ */
 function chipRow(id,items,cur,cb,teal){const el=document.getElementById(id);el.innerHTML="";items.forEach(it=>{const b=document.createElement("button");b.type="button";b.className="chip"+(teal?" teal":"")+(items.length>3?" small":"");b.textContent=it.label;b.setAttribute("aria-pressed",it.val===cur?"true":"false");if(it.off)b.disabled=true;b.onclick=()=>cb(it.val);el.appendChild(b);});}
 function setSetupOpen(v){document.getElementById("allena").classList.toggle("open",v);document.getElementById("askbar").setAttribute("aria-expanded",v?"true":"false");}
-document.getElementById("askbar").onclick=()=>setSetupOpen(!document.getElementById("allena").classList.contains("open"));
+document.getElementById("askbar").onclick=e=>{const v=!document.getElementById("allena").classList.contains("open");setSetupOpen(v);if(v)e.currentTarget.scrollIntoView({block:"start",behavior:glide()});}; // aperto il pannello, la barra va in alto e le scelte si vedono subito
 // Sedute del piano secondo i giorni: titolo, riga due, focus, obiettivo (null = quello scelto), variante
 function plans(all){
   const U="Upper (busto)",L="Lower (gambe)",P="Push (spinta)",T="Pull (tirata)",F="forza",I="massa",d=prefs.days;
@@ -1477,7 +1478,7 @@ document.getElementById("build").onclick=()=>{if(state.workout.length&&!confirm(
 /* ============ DIARIO ============ */
 function spark(vals){if(vals.length<2)return"";const w=200,h=40,mn=Math.min(...vals),mx=Math.max(...vals),rng=mx-mn||1;const pts=vals.map((v,i)=>(i/(vals.length-1)*w).toFixed(1)+","+(h-((v-mn)/rng)*(h-6)-3).toFixed(1)).join(" ");return'<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="40" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="#b2f035" stroke-width="2"/></svg>';}
 const DATA_KEYS=["coachState","coachLog","coachEx","coachBW","coachWater","coachProtein","coachProfile","coachPrefs","coachCycle","coachProg"];
-function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:"0.27",data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="grafit-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast("Backup esportato");}
+function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:"0.271",data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="grafit-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast("Backup esportato");}
 function importData(file){const r=new FileReader();r.onload=function(){try{const j=JSON.parse(r.result);const d=(j&&j.data)?j.data:j;if(d.coachLog!=null)if(d.coachProg==null||d.coachCycle==null)["coachProg","coachCycle"].forEach(function(key){localStorage.removeItem(key);});DATA_KEYS.forEach(function(key){if(d[key]!=null)DB.set(key,d[key]);});toast("Diario importato");setTimeout(function(){location.reload();},700);}catch(e){toast("File non valido");}};r.readAsText(file);}
 window.exportData=exportData;window.importData=importData;
 function renderDiario(){
@@ -1527,7 +1528,7 @@ function renderPiano(){
     ["Cosa monitorare","Peso (andamento al mattino) · girovita all'ombelico · foto nelle stesse condizioni · i carichi non devono crollare."],
   ];
   h+='<div class="card"><h3>Il metodo</h3>';info.forEach(x=>{h+='<details class="acc"><summary>'+x[0]+'</summary><div class="bd">'+x[1]+'</div></details>';});h+='</div>';
-  h+='<div class="card"><h3>Installa su iPhone</h3><div class="mini">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e funziona offline. Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.<br><br><b style="color:var(--teal)">Versione 0.27 · '+EX.length+' esercizi caricati.</b><br><span style="font-size:11px">Se qui non leggi ~196 esercizi, la tua app sta usando una copia vecchia: reimporta il file.</span></div></div>';
+  h+='<div class="card"><h3>Installa su iPhone</h3><div class="mini">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e funziona offline. Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.<br><br><b style="color:var(--teal)">Versione 0.271 · '+EX.length+' esercizi caricati.</b><br><span style="font-size:11px">Se qui non leggi ~196 esercizi, la tua app sta usando una copia vecchia: reimporta il file.</span></div></div>';
   el.innerHTML=h;{const F=document.getElementById("profForm");profileForm(F);chipsIn(F,"Quanto pesa il tuo bilanciere vuoto?",[10,15,20].map(x=>[x,x+" kg"]),v=>(num(prefs.bar)||20)===v,v=>{setPref("bar",v);state.workout.forEach((x,i)=>paintWarm(i));});
     if(prefs.off.length){const d=document.createElement("div");d.className="field";d.innerHTML='<div class="flabel">Tolti perché davano fastidio. Tocca per rimettere</div><div class="chips"></div>';prefs.off.forEach(n=>{const b=document.createElement("button");b.className="chip small";b.textContent=n;b.onclick=()=>{unHurt(n);renderPiano();};d.lastChild.appendChild(b);});F.appendChild(d);}}
   el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=plans()[+b.dataset.p];if(p)loadPreset(p[2],p[3],p[4]);});
