@@ -198,6 +198,7 @@
   .gate button{border:0;background:var(--lime);color:var(--ink);font-weight:700;cursor:pointer}
   @media(max-width:360px){.hero{font-size:27px}.dock{padding-left:8px;padding-right:8px}.timerbox{padding-left:13px;padding-right:8px}.clock{font-size:24px}.tctrl{gap:4px}.tbtn{min-width:36px;font-size:13px;padding:0 3px}.tbtn.go{min-width:54px}.phead h2{font-size:19px}.ex .name{font-size:17px}}
   @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+.wk.in.cover{margin-top:12px}
 </style>
 </head>
 <body>
@@ -228,7 +229,7 @@
 (function(){var PASS="Azzurr02k26!";var g=document.getElementById("authGate");if(localStorage.getItem("coachOK")==="1"){g.remove();return;}var H=document.documentElement,V=window.visualViewport,still=function(){window.scrollTo(0,0);var b=document.getElementById("authBtn"),l=g.firstElementChild,up=V?b.offsetTop+b.offsetHeight+12-V.height:0;g.style.setProperty("--up",Math.max(0,Math.min(up,l.offsetTop-12))+"px");};H.classList.add("locked");if(V){V.addEventListener("resize",still);V.addEventListener("scroll",still);}function open(){document.getElementById("authPw").blur();if(V){V.removeEventListener("resize",still);V.removeEventListener("scroll",still);}H.classList.remove("locked");g.remove();window.scrollTo(0,0);}function t(){if(document.getElementById("authPw").value===PASS){localStorage.setItem("coachOK","1");open();}else{document.getElementById("authErr").textContent="Password errata";}}document.getElementById("authBtn").onclick=t;document.getElementById("authPw").addEventListener("keydown",function(e){if(e.key==="Enter")t();});})();
 </script>
 <div class="statusfade"></div>
-<header><div class="brand"><div class="round"><svg class="ic" aria-hidden="true"><use href="#i-weight"/></svg></div><h1 class="logo" aria-label="GRAFIT.">GRA<span>FIT.</span></h1><span class="ver">v0.295</span></div></header>
+<header><div class="brand"><div class="round"><svg class="ic" aria-hidden="true"><use href="#i-weight"/></svg></div><h1 class="logo" aria-label="GRAFIT.">GRA<span>FIT.</span></h1><span class="ver">v0.296</span></div></header>
 
 <!-- ALLENA -->
 <section id="allena" class="on">
@@ -643,11 +644,11 @@ const CCUE={};CARDIO.forEach(c=>{CCUE[c.n]=c.cue;if(!byName[c.n])byName[c.n]={n:
 const WALK=["Camminata in piano","Camminata veloce"];
 const CBASE={"Cyclette veloce":"Cyclette","Ellittica veloce":"Ellittica","Marcia veloce a ginocchia alte":"Marcia sul posto"}; // se dà fastidio quella calma, niente versione veloce
 const CMIN=[0,5,10,15,20];
-const PREFS0={lv:1,days:4,zones:[],dumb:null,cardio:0,bar:20,off:[],offz:{},ck:{},hurt:[],extra:false,steps:{},go:null,ok:false,setup:false};
+const PREFS0={lv:1,days:4,zones:[],dumb:null,cardio:0,bar:20,off:[],offz:{},ck:{},re:{},rz:{},hurt:[],extra:false,steps:{},go:null,ok:false,setup:false};
 // Oltre 2 anni e allenamento regolare adesso: niente avvio ridotto
 const goFull=()=>prefs.lv===3&&prefs.go===true;
-const prefs=(function(){const p=Object.assign({},PREFS0,{offz:{},ck:{}},DB.get("coachPrefs",{}));if(![1,2,3].includes(p.lv))p.lv=1;if(![2,3,4,5,6,7].includes(p.days))p.days=4;if(!Array.isArray(p.zones))p.zones=[];p.zones=p.zones.filter(z=>ZONES[z]);if(!Array.isArray(p.off))p.off=[];if(!Array.isArray(p.hurt))p.hurt=[];p.off=p.off.filter(n=>byName[n]);if(!p.offz||typeof p.offz!=="object")p.offz={};if(!p.steps||typeof p.steps!=="object")p.steps={};if(!p.ck||typeof p.ck!=="object")p.ck={};
-  let nw=false;["ginocchio","schiena"].forEach(z=>{if(p.ck[z]&&p.ck[z].d||!p.off.some(n=>p.offz[n]===z))return;p.ck[z]={d:p.hurt.filter(h=>h&&h.z===z&&h.d).map(h=>h.d).sort().pop()||today()};nw=true;}); // segnalazioni di versioni precedenti
+const prefs=(function(){const p=Object.assign({},PREFS0,{offz:{},ck:{},re:{},rz:{}},DB.get("coachPrefs",{}));if(![1,2,3].includes(p.lv))p.lv=1;if(![2,3,4,5,6,7].includes(p.days))p.days=4;if(!Array.isArray(p.zones))p.zones=[];p.zones=p.zones.filter(z=>ZONES[z]);if(!Array.isArray(p.off))p.off=[];if(!Array.isArray(p.hurt))p.hurt=[];p.off=p.off.filter(n=>byName[n]);if(!p.offz||typeof p.offz!=="object")p.offz={};if(!p.steps||typeof p.steps!=="object")p.steps={};["ck","re","rz"].forEach(k=>{if(!p[k]||typeof p[k]!=="object")p[k]={};});
+  let nw=false;["ginocchio","schiena","spalla"].forEach(z=>{if(!p.off.some(n=>p.offz[n]===z))return;const H=p.hurt.filter(h=>h&&h.z===z&&h.d).sort((a,b)=>a.d<b.d?-1:1).pop();if(!(p.ck[z]&&p.ck[z].d)){p.ck[z]={d:H?H.d:today()};nw=true;}if(p.ck[z].ac==null&&!p.ck[z].ok){p.ck[z].ac=!!(H&&H.s);nw=true;}}); // segnalazioni di versioni precedenti
   p.cardio=p.cardio===true?5:CMIN.includes(p.cardio)?p.cardio:0;if(nw)DB.set("coachPrefs",p);return p;})();
 function savePrefs(){DB.set("coachPrefs",prefs);}
 
@@ -671,7 +672,36 @@ function keyOf(n){const e=byName[n],k=Object.keys(PREF).filter(x=>PREF[x].some(q
 function hurtKey(key){return prefs.off.some(n=>keyOf(n).includes(key));}
 // Finché un esercizio è tolto: la zona segnalata resta protetta e nello stesso movimento niente bilanciere né varianti più dure
 const offZ=z=>prefs.off.some(n=>prefs.offz[n]===z);
-function tooHard(n){return prefs.off.some(o=>(WBAN[prefs.offz[o]]||[]).includes(n))||keyOf(n).some(k=>hurtKey(k)&&(k==="femorali/hinge"||k==="gambe/lunge"||byName[n].e.includes("bilanciere")||HARDER.includes(n)||prefs.off.some(o=>{const L=SOFT[k]||[];return L.indexOf(n)>=0&&L.indexOf(n)<L.indexOf(o);})));}
+// Esercizi che caricano una zona, qualunque sia quello segnalato
+function zLoads(z,e){return z==="ginocchio"?e.g==="gambe"&&["squat","lunge","iso"].includes(e.p):z==="spalla"?e.p==="push_v":z==="schiena"&&(e.g==="femorali"&&e.p==="hinge"||e.p==="squat"&&e.e.includes("bilanciere"));}
+const zAll=(z,e)=>zLoads(z,e)||(z==="spalla"&&e.p==="push_h")||!!(RET[z]&&RET[z].L.includes(e.n));
+const clOf=z=>offZ(z)&&(prefs.ck[z]||{}).cl||[]; // rimessi mentre altri della stessa zona restano fuori
+const clKey=(key,wp)=>Object.keys(RET).some(z=>clOf(z).some(n=>keyOf(n).includes(key)&&autoOk(n,wp)));
+// Finché la zona è segnalata restano fuori tutti. Le spinte per il petto si fermano solo se il dolore alla spalla era acuto
+function zBan(n){const e=byName[n];return Object.keys(RET).some(z=>{if(!offZ(z)||clOf(z).includes(n))return false;const c=prefs.ck[z]||{};return zLoads(z,e)||WBAN[z].includes(n)||(z==="spalla"&&e.p==="push_h"&&!!c.ac&&!c.ok);});}
+function tooHard(n){
+  if(zBan(n))return true;const O=prefs.off.filter(o=>!clOf(prefs.offz[o]).includes(n)),hit=k=>O.some(o=>keyOf(o).includes(k));
+  return O.some(o=>(WBAN[prefs.offz[o]]||[]).includes(n))||keyOf(n).some(k=>hit(k)&&(k==="femorali/hinge"||k==="gambe/lunge"||byName[n].e.includes("bilanciere")||HARDER.includes(n)||O.some(o=>{const L=SOFT[k]||[];return L.indexOf(n)>=0&&L.indexOf(n)<L.indexOf(o);})));
+}
+/* --- rientro graduale ---
+   Zona ancora segnalata: 2 serie leggere, poi 3 un po' più cariche. Esercizio rimesso: 4 sedute (60%, 60%, 75%, 75%), poi piano normale dal 90%. */
+function startK(n){return DB.get("coachLog",[]).some(s=>daysSince(s.d)<=28&&(s.items||[]).some(x=>x.name===n&&x.rt&&!x.re&&x.rv===3))?2:0;}
+// Sedute di rientro già fatte: null = non è in rientro. Vale anche per gli altri esercizi della zona appena liberata
+function reK(n){const r=prefs.re[n];if(r)return r.k;const e=byName[n];return Object.keys(prefs.rz).some(z=>daysSince(prefs.rz[z])<=56&&(zAll(z,e)||WBAN[z].includes(n)))?startK(n):null;}
+const REDX={"Squat a corpo libero":"Metti una sedia dietro di te. Scendi piano fino a sfiorarla, solo fin dove non senti dolore. Se serve, usa una sedia più alta.","Stacco rumeno manubri":"Scendi solo fino al ginocchio, schiena ferma.","Stacco rumeno kettlebell":"Scendi solo fino al ginocchio, schiena ferma."};
+const isRed=n=>!!REDX[n]&&prefs.off.includes(n);
+function careOf(n){
+  const e=byName[n];if(!e||e.g==="finisher")return null;
+  const k=prefs.off.includes(n)?null:reK(n);if(k!=null&&k<4)return{sets:k<2?2:3,reps:"8-12",rv:k<2?4:3,re:k+1};
+  const z=Object.keys(RET).find(z=>offZ(z)&&!clOf(z).includes(n)&&(zAll(z,e)||WBAN[z].includes(n)));if(!z&&!prefs.off.includes(n))return null;
+  const c=z&&prefs.ck[z]||{};return c.ok&&c.st===2?{sets:3,reps:"10-15",rv:3}:{sets:2,reps:isRed(n)?"8-10":"10-15",rv:4};
+}
+// Applica (o toglie) il rientro a un esercizio della seduta
+function gentle(it){
+  const g=it.fin?null:careOf(it.ex.n);it.rt=it.soft=!!g;it.re=g&&g.re||0;it.rv=g?g.rv:0;
+  if(!g){if(it.s0){it.sets=it.s0;it.s0=0;}return it;}
+  it.s0=it.s0||it.sets;it.sets=Math.min(it.sets,g.sets);it.reps=kind(it.ex)==="time"?KR.time:g.reps;it.rest=90;return it;
+}
 function softList(n,z,wp){
   const bar=byName[n].e.includes("bilanciere"),K=keyOf(n);let out=[];
   // ginocchio: niente altri piegamenti sotto carico. Spalla: niente spinte sopra la testa
@@ -713,47 +743,92 @@ function choose(slot,wp,used,hist){
   const [key,k]=slot.split("#");let all=prefList(key,wp);
   const h=all.filter(n=>hist&&hist[n]&&daysSince(hist[n])<=56).sort((a,b)=>hist[b]<hist[a]?-1:hist[b]>hist[a]?1:0);
   all=h.concat(all.filter(n=>!h.includes(n)));
-  const ok=all.filter(n=>!dupUsed(n,used));
+  const C=all.filter(n=>prefs.re[n]&&prefs.re[n].k<4||Object.keys(RET).some(z=>clOf(z).includes(n)));all=C.concat(all.filter(n=>!C.includes(n))); // prima quelli appena rimessi
+  const ok=all.filter(n=>!dupUsed(n,used));if(ok.length&&Object.keys(RET).some(z=>clOf(z).includes(ok[0])))return ok[0];
   if(!ok.length)return FALLBACK[key]&&!(key==="femorali/hinge"&&hurtKey(key))?choose(FALLBACK[key],wp,used,hist):null;
   let i=Math.min((+k||1)-1,ok.length-1);while(i>0&&!loaded(ok[i])&&loaded(ok[0]))i--;
   return ok[i];
 }
 const backCare=()=>prefs.zones.includes("schiena")||offZ("schiena");
 const shoCare=()=>prefs.zones.includes("spalle")||offZ("spalla");
-/* --- dopo un dolore a ginocchio o schiena: dopo 14 giorni si chiede come va. Se va bene torna un solo esercizio, leggero --- */
-const RET={ginocchio:{k:"gambe/squat",q:"Come va il ginocchio?",L:["Pressa 45","Box squat","Goblet squat","Goblet squat kettlebell","Squat con elastico","Squat a corpo libero"]},
-schiena:{k:"femorali/hinge",q:"Come va la schiena?",L:["Pull-through ai cavi","Stacco rumeno manubri","Stacco rumeno kettlebell","Stacco rumeno con elastico"]}};
-const offOf=z=>prefs.off.filter(n=>prefs.offz[n]===z&&!CCUE[n]);
-function retEx(z,wp,used){return RET[z].L.find(n=>{const e=byName[n];return eligible(e,wp)&&!prefs.off.includes(n)&&!(used&&dupUsed(n,used))&&!(wp.place==="palestra"&&e.e.includes("elastici"))&&!(e.e.includes("bilanciere")&&(backCare()||prefs.lv===1))&&!prefs.zones.some(q=>ZONES[q][1].includes(n))&&!prefs.off.some(o=>prefs.offz[o]!==z&&(WBAN[prefs.offz[o]]||[]).includes(n));})||null;}
+/* --- dopo un dolore a ginocchio, schiena o spalla ---
+   14 giorni: come va? Se va bene torna un solo esercizio, leggero. Altri 14: un gradino in più. Altri 14: si rimette un esercizio alla volta. */
+const RET={ginocchio:{k:"gambe/squat",a:"il ginocchio",w:"per le gambe",L:["Pressa 45","Box squat","Goblet squat","Goblet squat kettlebell","Squat con elastico","Squat a corpo libero"],D:["Squat a corpo libero"]},
+schiena:{k:"femorali/hinge",a:"la schiena",w:"per le gambe",L:["Pull-through ai cavi","Stacco rumeno manubri","Stacco rumeno kettlebell","Stacco rumeno con elastico"],D:["Stacco rumeno manubri","Stacco rumeno kettlebell"]},
+spalla:{k:"spalle/push_v",a:"la spalla",w:"per la parte alta",L:["Shoulder press macchina","Shoulder press manubri","Lento con elastici"],D:[]}};
+const offOf=z=>prefs.off.filter(n=>prefs.offz[n]===z);
+// Se la lista è vuota e il dolore non era acuto, torna lo stesso esercizio in versione ridotta
+function retEx(z,wp,used){
+  const c=prefs.ck[z]||{},can=n=>{const e=byName[n];return eligible(e,wp)&&!(used&&dupUsed(n,used))&&!(wp.place==="palestra"&&e.e.includes("elastici"))&&!(e.e.includes("bilanciere")&&(backCare()||prefs.lv===1))&&!prefs.zones.some(q=>ZONES[q][1].includes(n))&&!prefs.off.some(o=>prefs.offz[o]!==z&&(o===n||(WBAN[prefs.offz[o]]||[]).includes(n)));};
+  return RET[z].L.find(n=>!prefs.off.includes(n)&&can(n))||(!c.ac&&!c.wa&&RET[z].D.find(n=>prefs.off.includes(n)&&can(n)))||null;
+}
 function retZones(wp,slots){const pk=planKey(wp.focus,wp.v),B=bare(wp)&&BARE[pk]||PLAN[pk]||[];return Object.keys(RET).filter(z=>{const k=RET[z].k,has=L=>L.some(x=>x&&x.split("#")[0]===k),c=prefs.ck[z];return c&&c.ok&&offOf(z).length&&has(B)&&!has(slots);});}
-function hurtAsk(){const z=Object.keys(RET).find(z=>{const c=prefs.ck[z];return c&&!c.ok&&offOf(z).length&&daysSince(c.d)>=14;});return z?'<p><b>'+RET[z].q+'</b></p><div class="chips"><button class="chip small" onclick="hurtAns(\''+z+'\',1)">Bene</button><button class="chip small" onclick="hurtAns(\''+z+'\',0)">Ancora fastidio</button></div>':"";}
-window.hurtAns=(z,ok)=>{
-  const last=prefs.hurt.filter(h=>h.z===z).pop();prefs.ck[z]=ok?{d:today(),ok:true}:{d:today()};savePrefs();weekChanged();
-  if(!ok)return sheet("Resta tutto com'è",c=>{c.innerHTML="<p>Gli esercizi che caricano la zona restano fuori. Dopo due settimane conviene farla vedere a un professionista. Te lo richiedo tra 14 giorni.</p>";},"Ho capito");
-  const wp=snapshotParams(),n=z==="schiena"||hurtKey(RET[z].k)?retEx(z,wp):null;
-  sheet("Bene, si riparte piano",c=>{c.innerHTML=(last&&last.s?"<p>Era un dolore acuto: prima di riprendere senti un professionista.</p>":"")+(n?"<p>Nelle sedute per le gambe può tornare <b>un solo esercizio</b>, per esempio "+n+": 2 serie leggere da 10-15, fermandoti quando ne avresti ancora almeno 4. Muoviti solo fin dove non senti dolore.</p>":"")+"<p>Gli altri esercizi tolti restano fuori. Puoi rimetterli dal Piano, uno alla volta, quando va bene da qualche settimana.</p>";},"Ho capito");
+// Il prossimo da rimettere: prima quelli senza bilanciere, il cardio per ultimo
+function nextBack(z){const v=n=>CCUE[n]?2:byName[n].e.includes("bilanciere")?1:0;return offOf(z).slice().sort((a,b)=>v(a)-v(b))[0];}
+function hurtStep(z){
+  const c=prefs.ck[z];if(!c||!offOf(z).length||daysSince(c.d)<(c.g||14))return"";if(!c.ok)return"come";
+  if(z!=="spalla"&&!retEx(z,snapshotParams()))return"rimetti"; // nessun esercizio di prova possibile
+  return(c.c||0)<3?"":c.st===2?"rimetti":"ancora";
+}
+function hurtAsk(){
+  const z=Object.keys(RET).find(hurtStep);if(!z)return"";const t=hurtStep(z),b=(a,l)=>'<button class="chip small" onclick="hurtAns(\''+z+'\',\''+a+'\')">'+l+'</button>',q=(l,x)=>'<p><b>'+l+'</b></p><div class="chips">'+x+'</div>';
+  return t==="come"?q("Come va "+RET[z].a+"?",b("bene","Bene")+b("male","Ancora fastidio")):t==="ancora"?q("Ancora tutto bene con "+RET[z].a+"?",b("su","Sì")+b("male","No, dà fastidio")):q("Vuoi rimettere "+nextBack(z)+"?",b("rimetti","Sì, rimettilo")+b("dopo","Non ancora")+b("male","Dà fastidio"));
+}
+function reInfo(n){
+  const k=kind(byName[n]),w=k==="load"||k==="ballast",r=prefs.re[n],z=r&&prefs.rz[r.z]?r.z:"";
+  sheet("Rimesso, con calma",c=>{c.innerHTML=CCUE[n]?"<p><b>"+n+"</b> può tornare tra le attività di cardio. Parti a ritmo comodo.</p>":"<p><b>"+n+"</b> può tornare nelle prossime sedute, un passo alla volta:</p>"+(r&&r.k?"":"<p>Prime due volte: 2 serie"+(w?", circa il 60% dei kg di prima":" leggere")+".</p>")+"<p>"+(r&&r.k?"Prime due volte":"Terza e quarta")+": 3 serie"+(w?", circa il 75%":" facili")+".</p><p>Poi il piano normale"+(w?", dal 90%":"")+".</p>"+(z?"<p>Allo stesso modo tornano anche gli altri esercizi che caricano "+RET[z].a+".</p>":"")+"<p>Se torna il fastidio, fermati e segnalalo.</p>";},"Ho capito");
+}
+window.hurtAns=(z,a)=>{
+  const c=prefs.ck[z];if(!c)return;const put=o=>{prefs.ck[z]=o;savePrefs();weekChanged();},cl=c.cl?{cl:c.cl}:{};
+  if(a==="rimetti"){const n=nextBack(z);unHurt(n);weekChanged();return reInfo(n);}
+  if(a==="dopo")return put(Object.assign({},c,{d:today()}));
+  if(a==="su"){put(Object.assign({},c,{d:today(),st:2,c:0}));return sheet("Bene, un passo in più",x=>{x.innerHTML="<p>L'esercizio di prova passa a <b>3 serie</b>, con circa il 10% di kg in più. Fermati quando ne avresti ancora almeno 3.</p><p>Tra 14 giorni ti chiedo se vuoi rimettere un esercizio tolto.</p>";},"Ho capito");}
+  if(a==="male"&&c.ok){ // un gradino indietro
+    const two=c.st===2;put(two?Object.assign({},c,{d:today(),st:1,c:0}):Object.assign({d:today(),ac:!!c.ac,wa:!!c.wa},cl));
+    return sheet("Un passo indietro",x=>{x.innerHTML="<p>"+(two?"Si torna a 2 serie leggere.":"Gli esercizi che caricano la zona restano fuori.")+" Se il fastidio non passa, conviene farla vedere a un professionista. Te lo richiedo tra 14 giorni.</p>";},"Ho capito");
+  }
+  if(a==="male"){put(Object.assign({},c,{d:today(),g:14}));return sheet("Resta tutto com'è",x=>{x.innerHTML="<p>Gli esercizi che caricano la zona restano fuori. Dopo due settimane conviene farla vedere a un professionista. Te lo richiedo tra 14 giorni.</p>";},"Ho capito");}
+  if(a==="bene"&&c.ac){
+    const box=sheet("Hai già sentito un professionista?",x=>{x.innerHTML="<p>Era un dolore acuto: prima di riprendere serve il suo parere.</p>";[["Sì, posso riprendere","si"],["Non ancora","no"]].forEach(([t,v])=>{const k=document.createElement("button");k.type="button";k.className="btn opt";k.textContent=t;k.onclick=()=>{box.remove();hurtAns(z,v);};x.appendChild(k);});},"Annulla");return;
+  }
+  if(a==="no"){put(Object.assign({},c,{d:today(),g:7}));return sheet("Allora aspettiamo",x=>{x.innerHTML="<p>Gli esercizi che caricano la zona restano fuori. Te lo richiedo tra 7 giorni.</p>";},"Ho capito");}
+  put(Object.assign({d:today(),ok:true,st:1,c:0,ac:false,wa:!!(c.ac||c.wa)},cl));const n=retEx(z,snapshotParams());
+  sheet(n?"Bene, si riparte piano":"Bene, ancora un po' di pazienza",x=>{x.innerHTML=(n?"<p>Nelle sedute "+RET[z].w+" torna <b>un solo esercizio</b>, per esempio "+n+": 2 serie leggere"+(isRed(n)?" da 8-10, in versione ridotta":" da 10-15")+", fermandoti quando ne avresti ancora almeno 4. Muoviti solo fin dove non senti dolore.</p>":"<p>Con gli attrezzi scelti non ho un esercizio abbastanza leggero per provare: <b>per ora non torna niente</b>.</p>")+(z==="spalla"?"<p>Le spinte per il petto "+(c.ac?"tornano leggere: 2 serie da 10-15.":"restano leggere.")+"</p>":"")+"<p>"+(n?"Gli altri esercizi tolti restano fuori. Tra 14 giorni ti chiedo come va.":"Tra 14 giorni ti chiedo se vuoi rimettere un esercizio.")+"</p>";},"Ho capito");
 };
-// Peso del rientro: quello dell'ultimo rientro, altrimenti circa il 60% di quello che usavi
+// Kg del rientro: rimesso 60% e poi 75% di prima; di prova 60%, poi circa il 10% in più dell'ultima volta
 function retSug(it){
-  const ex=it.ex,k=kind(ex),L=DB.get("coachLog",[]),P=getProg(),end=" Se torna il fastidio, fermati.",o={w:"",reps:Array(it.sets).fill(10)};let w=0;
-  for(let a=L.length-1;a>=0&&!w;a--){const x=(L[a].items||[]).find(x=>x.rt&&x.name===ex.n);if(x)w=Math.max(0,...x.sets.filter(q=>q.done).map(q=>num(q.w)));}
-  if(k==="load"&&!w){const c=Object.keys(P).filter(q=>q.split("|")[0]===ex.n).map(q=>P[q]).sort((a,b)=>a.d<b.d?1:-1)[0];if(c){const W=workW(c.sets);w=down(W*.6,stepFor(ex,W));if(tool(ex)==="bilanciere")w=Math.max(w,barOf(ex));}}
-  if((k==="load"||k==="band")&&w>0)return Object.assign(o,{w,txt:"Rientro: <b>"+(k==="band"?"livello "+kg(w):kg(w)+" kg")+"</b>, <b>10</b> per serie."+end});
-  return Object.assign(o,{txt:(k==="load"?"Rientro: scegli un peso <b>molto leggero</b>, <b>10</b> per serie.":k==="band"?"Rientro: elastico <b>morbido</b>, <b>10</b> per serie.":"Rientro: <b>10</b> per serie, senza fatica.")+end});
+  const ex=it.ex,n=ex.n,k=kind(ex),P=getProg(),red=!it.re&&it.reps==="8-10"&&isRed(n),R=red?8:10,ms=Math.min(...stepOpts(ex));
+  const end=" Se torna il fastidio, fermati.",hd=it.re?"Rientro "+it.re+" di 4: ":"Rientro: ",o={w:k==="ballast"?0:"",reps:Array(it.sets).fill(R)};
+  const c=Object.keys(P).filter(q=>q.split("|")[0]===n).map(q=>P[q]).sort((a,b)=>a.d<b.d?1:-1)[0],two=it.rv===3,f=it.re?(two?.75:.6):red?.5:two?.66:.6;
+  if(k==="time"){const g=Math.max(10,Math.floor((c&&c.goal||20)*f/5)*5);return{w:"",goal:g,reps:Array(it.sets).fill(g),txt:hd+"<b>"+g+" secondi</b>, senza fatica."+end};}
+  const H=prefs.hurt.filter(h=>h.z&&(h.n===n||RET[h.z]&&zAll(h.z,ex))).map(h=>h.d).sort().pop()||"",L=DB.get("coachLog",[]);let w=0,was=0;
+  for(let a=L.length-1;a>=0&&!w&&L[a].d>=H;a--){const x=(L[a].items||[]).find(x=>x.rt&&x.name===n&&(it.re?!!x.re&&!c:!x.re));if(x){w=Math.max(0,...x.sets.filter(q=>q.done).map(q=>num(q.w)));was=x.rv||4;}}
+  if(w&&!it.re&&two&&was!==3&&k==="load")w=Math.round((w+Math.max(ms,Math.floor(w*.1/ms+1e-6)*ms))*100)/100;
+  if(w&&it.re&&two&&was!==3&&k==="load")w=down(w*1.25,stepFor(ex,w));
+  if(!w&&c&&k!=="body"){const W=workW(c.sets);if(W>0){const st=stepFor(ex,W);w=k==="band"?Math.max(1,Math.floor(W*f)):down(W*f,k==="load"&&tool(ex)==="bilanciere"?2.5:st);if(k==="load"&&tool(ex)==="bilanciere")w=Math.min(W,Math.max(w,barOf(ex)));if(k==="load"&&!w)w=Math.min(W,st);}}
+  if(w>0)return Object.assign(o,{w,txt:hd+"<b>"+(k==="band"?"livello "+kg(w):kg(w)+" kg")+"</b>, <b>"+R+"</b> per serie."+end});
+  return Object.assign(o,{txt:hd+(k==="load"?"scegli un peso <b>molto leggero</b>, <b>"+R+"</b> per serie.":k==="band"?"elastico <b>morbido</b>, <b>"+R+"</b> per serie.":"<b>"+R+"</b> per serie, senza fatica.")+end});
+}
+// Finita la quarta seduta di rientro: i progressi ripartono dal 90%
+function finishRe(P,d,ex){
+  const k=kind(ex);Object.keys(P).forEach(q=>{if(q.split("|")[0]!==ex.n)return;const c=P[q],[lo]=rng(q.split("|")[1]),W=workW(c.sets),o={d,n:c.n,fails:0,stall:0,rir:null,re:1};let r=lo,w=W;
+    if(k==="time"){o.goal=Math.max(20,(c.goal||20)-5);r=o.goal-1;}else if((k==="load"||k==="ballast")&&W>0){w=down(W*.9,stepFor(ex,W));if(!(w>0))w=k==="load"?W:0;}
+    o.sets=c.sets.map(()=>({w,r}));P[q]=o;});
 }
 function planSlots(wp){
   const pk=planKey(wp.focus,wp.v),is=k=>x=>!!x&&x.split("#")[0]===k,to=(from,L)=>{s=s.map(x=>{if(!is(from)(x))return x;const n=L.find(k=>!s.some(is(k))&&!used.has(k));if(n)used.add(n);return n||null;});},used=new Set();
   let s=(bare(wp)&&BARE[pk]||PLAN[pk]).slice();
   // 3 giorni: il sesto posto non è un altro esercizio per la schiena
   if(prefs.days===3&&!(wp.time>=90)&&!bare(wp)){if(pk==="Full body")s[5]="polpacci";if(pk==="Full body B"){if(!prefList("dorso/pull_v",wp).some(n=>autoOk(n,wp)))s[1]="dorso/pull_h#2";s[5]="core";}}
-  if(offZ("ginocchio")&&hurtKey("gambe/squat"))to("gambe/squat",["glutei/hinge","femorali/iso"]);
-  if(offZ("spalla"))to("spalle/push_v",["spalle/lat"]);
+  if(offZ("ginocchio")&&!clKey("gambe/squat",wp))to("gambe/squat",["glutei/hinge","femorali/iso"]);
+  if(offZ("spalla")&&!clKey("spalle/push_v",wp))to("spalle/push_v",(prefs.ck.spalla||{}).ok&&retEx("spalla",wp)?[]:["spalle/lat"]); // alzate laterali finché non torna una spinta leggera
+  const hin=clKey("femorali/hinge",wp);
   // schiena delicata: leg curl, oppure stacco leggero. Mai per primo
-  if(backCare()&&s.some(is("femorali/hinge"))&&!hurtKey("femorali/hinge")){const first=is("femorali/hinge")(s[0]);to("femorali/hinge",["femorali/iso"]);if(first)s.splice(2,0,s.shift());}
-  if(hurtKey("femorali/hinge")&&s.includes("femorali/iso"))s=s.map(x=>x&&x.split("#")[0]==="femorali/hinge"?null:x);if(prefs.zones.includes("ginocchia")||offZ("ginocchio")||hurtKey("gambe/lunge")){const has=s.some(x=>x&&x.split("#")[0]==="glutei/hinge");let put=has;s=s.map(x=>{if(!x||x.split("#")[0]!=="gambe/lunge")return x;if(put)return null;put=true;return"glutei/hinge";});}return s.concat(longSlots(wp,s));}
+  if(!hin&&backCare()&&s.some(is("femorali/hinge"))&&!hurtKey("femorali/hinge")){const first=is("femorali/hinge")(s[0]);to("femorali/hinge",["femorali/iso"]);if(first)s.splice(2,0,s.shift());}
+  if(!hin&&hurtKey("femorali/hinge")&&s.includes("femorali/iso"))s=s.map(x=>x&&x.split("#")[0]==="femorali/hinge"?null:x);if(!hin&&(prefs.ck.schiena||{}).ok&&offZ("schiena")&&retEx("schiena",wp))s=s.map(x=>is("femorali/hinge")(x)?null:x);if(!clKey("gambe/lunge",wp)&&(prefs.zones.includes("ginocchia")||offZ("ginocchio")||hurtKey("gambe/lunge"))){const has=s.some(x=>x&&x.split("#")[0]==="glutei/hinge");let put=has;s=s.map(x=>{if(!x||x.split("#")[0]!=="gambe/lunge")return x;if(put)return null;put=true;return"glutei/hinge";});}return s.concat(longSlots(wp,s));}
 function longSlots(wp,base){
   if(!(wp.time>=90))return[];const has=x=>base.some(y=>y&&y.split("#")[0]===x),knee=prefs.zones.includes("ginocchia")||offZ("ginocchio")||hurtKey("gambe/lunge");
-  return(EXTRA_LONG[planKey(wp.focus,wp.v)]||[]).slice(0,wp.obj==="forza"?(wp.time===90?1:2):(wp.time===90?2:4)).map(x=>(x==="gambe/iso"&&knee)||(x==="glutei/hinge"&&has(x))||(x==="femorali/hinge"&&(hurtKey(x)||backCare()))?null:x);
+  return(EXTRA_LONG[planKey(wp.focus,wp.v)]||[]).slice(0,wp.obj==="forza"?(wp.time===90?1:2):(wp.time===90?2:4)).map(x=>(x==="gambe/iso"&&knee&&!clKey(x,wp))||(x==="glutei/hinge"&&has(x))||(x==="femorali/hinge"&&(hurtKey(x)||backCare())&&!clKey(x,wp))?null:x);
 }
 
 /* --- cardio di fine seduta: si aggiunge alla durata, non toglie serie --- */
@@ -920,19 +995,19 @@ function planAt(wp){
   const S=(wp.obj==="forza"?SETS_FORZA:SETS)[wp.time],slots=planSlots(wp),want=Math.min(S.length,slots.length);
   const pick=(slot,k)=>{
     const o=saved[k];let n=null,m=0;
-    if(o&&o.s===slot&&byName[o.n]&&eligible(byName[o.n],wp)&&!used.has(o.n)&&(o.m||(autoOk(o.n,wp)&&!dupUsed(o.n,used)))){n=o.n;m=o.m?1:0;}
+    if(o&&o.s===slot&&byName[o.n]&&eligible(byName[o.n],wp)&&!used.has(o.n)&&((o.m&&!zBan(o.n))||(autoOk(o.n,wp)&&!dupUsed(o.n,used)))){n=o.n;m=o.m?1:0;}
     if(!n)n=choose(slot,wp,used,c.hist);
     if(!n)return null;
     used.add(n);if(!(o&&o.s===slot&&o.m))picks[k]={s:slot,n,m};return byName[n];
   };
   // esercizio di rientro: mai per primo, sempre due serie leggere
-  const RZ=retZones(wp,slots),ret=()=>{while(RZ.length&&out.length<S.length){const n=retEx(RZ.shift(),wp,used);if(n){used.add(n);out.push({ex:byName[n],sets:2,reps:"10-15",rest:90,soft:true,rt:true});}}};
+  const RZ=retZones(wp,slots),ret=()=>{while(RZ.length&&out.length<S.length){const n=retEx(RZ.shift(),wp,used);if(n){used.add(n);out.push(gentle({ex:byName[n],sets:4,reps:"10-15",rest:90}));}}};
   slots.forEach((slot,k)=>{
     if(out.length===2)ret();if(out.length>=S.length||!slot)return;const ex=pick(slot,k);if(!ex)return;
-    const p=presc(ex,out.length,wp.obj,wp.time);out.push({ex,sets:S[out.length],reps:p.reps,rest:p.rest,k,s:slot});
+    const p=presc(ex,out.length,wp.obj,wp.time);out.push(gentle({ex,sets:S[out.length],reps:p.reps,rest:p.rest,k,s:slot}));
   });
   ret();if(out.length&&out.length<want)out.forEach(x=>{if(x.sets<4&&!x.rt)x.sets++;});
-  if(capDays(prefs.days)===4&&wp.time===45&&wp.focus==="Upper (busto)"){const x=out.find(x=>x.ex.g==="petto");if(x)x.sets++;} // a 45 minuti il petto restava indietro
+  if(capDays(prefs.days)===4&&wp.time===45&&wp.focus==="Upper (busto)"){const x=out.find(x=>x.ex.g==="petto");if(x&&!x.rt)x.sets++;} // a 45 minuti il petto restava indietro
   const lim=wp.time*60+180;let cut=true;
   while(cut&&estimate(out,wp.time)>lim){cut=false;for(let i=out.length-1;i>=0;i--){if(!out[i].fin&&out[i].sets>2){out[i].sets--;cut=true;if(estimate(out,wp.time)<=lim)break;}}}
   while(estimate(out,wp.time)>lim&&out.filter(x=>!x.fin).length>1){out.splice(out.map(x=>!x.fin).lastIndexOf(true),1);}
@@ -988,7 +1063,8 @@ const ONEDB=["Goblet squat","Rematore manubrio 1 braccio","Pullover al manubrio"
 const twoDb=ex=>ex.e.includes("manubri")&&!ONEDB.includes(ex.n);
 function oldDumb(){return DB.get("coachLog",[]).some(s=>(s.items||[]).some(it=>!it.range&&byName[it.name]&&byName[it.name].g!=="finisher"&&twoDb(byName[it.name])&&(it.sets||[]).some(x=>x.done&&num(x.w)>0)));}
 function applyItem(P,s,it){
-  const ex=byName[it.name];if(!ex||ex.g==="finisher"||it.fin||it.rt)return; // il rientro leggero non tocca i progressi
+  const ex=byName[it.name];if(!ex||ex.g==="finisher"||it.fin)return;
+  if(it.rt){if(it.re===4&&(it.sets||[]).some(x=>x.done))finishRe(P,s.d,ex);return;} // il rientro leggero non tocca i progressi
   const k=kind(ex),old=!it.range;let sets=(it.sets||[]).filter(x=>x.done&&num(x.r)>0).map(x=>({w:num(x.w),r:num(x.r)}));
   let range=KR[k]||it.range||(OLDR[s.obj]||OLDR.ricomposizione)[ex.t==="comp"?0:1];
   if(old){
@@ -1044,9 +1120,9 @@ function suggestBase(ex,range,n){
     const o=all[0],W=workW(o.c.sets),r=Math.min(...o.c.sets.filter(x=>x.w===W).map(x=>x.r)),rir=o.c.rir==null?2:o.c.rir,st=stepFor(ex,W);
     let w=transfer(W,r,rir,lo,st);if(w&&gapFactor(days)<1)w=down(w*gapFactor(days),st);
     if(!w)return{w:"",reps:flat(days>14?lo:hi),txt:"Ultima "+lastTxt(o.c,k)+", con altre ripetizioni. Scegli un peso con cui ne faresti <b>3-4 in più</b>"};
-    return{w,reps:flat(days>14?lo:hi),txt:"Ultima "+lastTxt(o.c,k)+" → per "+rg+" reps prova <b>"+kg(w)+" kg</b>"};
+    return{w,reps:flat(days>14?lo:hi),txt:(o.c.re?"Rientro finito, 90% di prima":"Ultima "+lastTxt(o.c,k))+" → per "+rg+" reps prova <b>"+kg(w)+" kg</b>"};
   }
-  const c=own,min=Math.min(...c.sets.map(x=>x.r)),full=c.sets.length>=c.n,U="Ultima "+lastTxt(c,k)+" → ";
+  const c=own,min=Math.min(...c.sets.map(x=>x.r)),full=c.sets.length>=c.n,U=c.re?"Rientro finito, 90% di prima → ":"Ultima "+lastTxt(c,k)+" → ";
   const plus=(top,pre)=>({reps:flat(top),txt:pre+(min>=top?"ripeti":"punta a <b>"+top+"</b> in ogni serie")});
   if(k==="time"){
     const goal=c.goal||20,ok=full&&min>=goal;
@@ -1083,6 +1159,8 @@ function suggestBase(ex,range,n){
 const RISK={1:"3",2:"2",3:"1",4:"4 o più"};
 function risOf(wk,obj,lt){return lt&&wk!==4?"3 o più": wk===3&&(obj==="forza"||prefs.lv===1)?"2":RISK[wk]||"2";}
 function lastSess(){const L=DB.get("coachLog",[]).filter(s=>s.v!=="L"&&!s.co&&!s.small);return L.length?L.map(s=>s.d).sort().pop():null;}
+// Fissate alla prima seduta della settimana: un allenamento a casa non la chiude prima. Se cambi i giorni vale subito
+const weekNeed=ws=>{const c=getCycle();return ws&&c.wq&&c.wd===prefs.days?c.wq:needOf(prefs.days);};
 // Settimana in cui cade la prossima seduta. Non salva niente: la fissa saveSession
 function weekNow(){
   const c=getCycle(),ld=lastSess(),gap=ld?daysSince(ld):null,s={w:c.w||1,ws:c.ws||null,wn:c.wn||0,post:!!c.post,light:!!c.light,cyc:c.cyc||1,w0:c.w0||c.ws||null,end:false,calm:!!c.calm&&(c.w||1)===1};
@@ -1092,9 +1170,9 @@ function weekNow(){
   if(gap!=null&&gap>=14&&(s.ws||s.w>1))return Object.assign(s,{w:1,ws:null,w0:null,wn:0,post:false,light:gap>28,back:gap});
   if(!s.ws)return s;
   const old=daysSince(s.ws)>=7;
-  const need=needOf(prefs.days),wait=s.wn>=need&&daysSince(s.ws)<6&&DB.get("coachLog",[]).some(x=>x.free&&!x.small&&x.d>=s.ws); // le libere in più non accorciano il ciclo
+  const need=weekNeed(s.ws),wait=s.wn>=need&&daysSince(s.ws)<6&&DB.get("coachLog",[]).some(x=>x.free&&!x.small&&x.d>=s.ws); // le libere in più non accorciano il ciclo
   const go=(s.wn>=need&&!wait)||(old&&s.wn>=need/2);
-  if((go||old)&&s.wn<need)s.short=s.wn;
+  if((go||old)&&s.wn<need){s.short=s.wn;s.of=need;}
   // Sotto metà delle sedute la settimana si ripete una volta sola; quella leggera mai
   if(go||(old&&(s.w===4||daysSince(s.w0)>=14))){
     s.ws=null;s.w0=null;s.wn=0;s.calm=false;if(s.w===4){s.w=1;s.cyc++;s.post=false;s.end=true;s.light=false;}else{s.w++;if(s.w>1)s.light=false;}
@@ -1104,7 +1182,7 @@ function weekNow(){
 function putWeek(o){const c=getCycle();Object.assign(c,o);DB.set("coachCycle",c);}
 // Vale solo se prima ti allenavi davvero con meno giorni. ramp=1 senza rv viene dalle domande iniziali: non è un aumento
 function rampOn(s){const c=getCycle(),r=c.ramp||0;return needOf(prefs.days)>=5&&s.cyc<=r&&(r>1||!!c.rv||prefs.lv===1||DB.get("coachLog",[]).some(x=>x.d<c.start));}
-function countSession(){const s=weekNow();putWeek({bk:!!s.back||(!!getCycle().bk&&s.w===1),bd:prefs.days,w:s.w,ws:s.ws||today(),w0:s.w0||today(),wn:s.wn+1,post:s.post,light:s.light,cyc:s.cyc,calm:s.calm&&s.w===1});if(s.w===4)putWeek({dl:today()});}
+function countSession(){const s=weekNow();putWeek({wq:weekNeed(s.ws),wd:prefs.days,bk:!!s.back||(!!getCycle().bk&&s.w===1),bd:prefs.days,w:s.w,ws:s.ws||today(),w0:s.w0||today(),wn:s.wn+1,post:s.post,light:s.light,cyc:s.cyc,calm:s.calm&&s.w===1});if(s.w===4)putWeek({dl:today()});}
 // Troppi esercizi sotto il minimo due volte di fila: proponi di alleggerire prima
 function tired(){const c=getCycle();if(c.dl&&daysSince(c.dl)<=14)return false;const P=getProg();return new Set(Object.keys(P).filter(k=>(P[k].fails||0)>=2&&daysSince(P[k].d)<=7).map(k=>k.split("|")[0])).size>=2;}
 function varyAccessories(){
@@ -1139,10 +1217,10 @@ function weekHtml(){
   else if(s.w===4&&!s.post)x='<div class="chips">'+b("post","Mi sento bene, rimanda")+'</div>';
   else if(s.w<4&&tired())x='<p>Più esercizi sono scesi sotto il minimo due volte. Può servire una settimana leggera.</p><div class="chips">'+b("early","Alleggerisci adesso")+'</div>';
   else{const f=fewInfo(),t=f&&f.t;if(f)x='<p>Nelle ultime settimane hai fatto circa '+f.a+(f.a===1?' seduta':' sedute')+' su '+needOf(prefs.days)+'. Va bene così. Se il periodo resta pieno, un piano da '+t+' giorni '+(t<=3?'ti fa allenare tutto il corpo con meno sedute':'distribuisce meglio il lavoro')+'. Puoi tornare a '+prefs.days+' quando vuoi.</p><div class="chips">'+b("less","Passa a "+t+" giorni")+b("stay","Resto a "+prefs.days)+'</div>';}
-  if(s.short!=null){const n=planNow(),p=n.P[n.nx],k=needOf(prefs.days);x='<p>Hai fatto '+s.short+(s.short===1?' seduta':' sedute')+' su '+k+(s.short>=k/2?': va bene.':'.')+(p&&!bestToday()?' Riparti da <b>'+p[0]+' '+p[1]+'</b>, senza recuperare tutto insieme.':'')+'</p>'+x;}
+  if(s.short!=null){const n=planNow(),p=n.P[n.nx],k=s.of;x='<p>Hai fatto '+s.short+(s.short===1?' seduta':' sedute')+' su '+k+(s.short>=k/2?': va bene.':'.')+(p&&!bestToday()?' Riparti da <b>'+p[0]+' '+p[1]+'</b>, senza recuperare tutto insieme.':'')+'</p>'+x;}
   if(prefs.days>4&&thinGear())x+='<p>'+(thinGear()==="bare"?'Senza attrezzi il piano ha 4 sedute: due allenamenti per tutto il corpo, alternati. Per quasi tutti 3 giorni bastano.':'Con il solo kettlebell il piano ha 4 sedute: due per la parte sopra e due per le gambe.')+'</p>';
   x+=hurtAsk();
-  return'<div class="wkh"><b>Settimana '+s.w+' di 4</b><span>'+Math.min(s.wn,needOf(prefs.days))+' di '+needOf(prefs.days)+(prefs.days===1?" seduta":" sedute")+'</span></div><div class="wkb" aria-hidden="true">'+[1,2,3,4].map(i=>'<i class="'+(i<s.w?"on":i===s.w?"on now":"")+'"></i>').join("")+'</div>'
+  return'<div class="wkh"><b>Settimana '+s.w+' di 4</b><span>'+Math.min(s.wn,weekNeed(s.ws))+' di '+weekNeed(s.ws)+(prefs.days===1?" seduta":" sedute")+'</span></div><div class="wkb" aria-hidden="true">'+[1,2,3,4].map(i=>'<i class="'+(i<s.w?"on":i===s.w?"on now":"")+'"></i>').join("")+'</div>'
     +'<p>'+(s.back?"Bentornato dopo "+s.back+" giorni: si riparte piano. ":"")+WDO[s.w]+'. Fermati quando ne avresti ancora <b>'+risOf(s.w)+'</b>.</p>'+(rampOn(s)&&s.w<4?'<p>'+(prefs.lv===1&&!getCycle().rv?'Ti alleni da poco e hai scelto '+prefs.days+' giorni':'Hai aumentato i giorni')+': per questo ciclo una serie in meno per esercizio, quindi sedute più corte del tempo scelto.</p>':s.w===1&&s.light?'<p>Per iniziare, una serie in meno per esercizio: le sedute durano meno del tempo scelto. Dalla settimana 2 tornano piene.</p>':'')+x;
 }
 
@@ -1180,7 +1258,7 @@ window.confLast=(i,v)=>{const it=state.workout[i],rg=KR[kind(it.ex)]||it.reps,P=
 /* --- mi dà fastidio --- */
 function applyHurt(i,z,strong){
   const it=state.workout[i],wp=wpar(),g=it.ex.g,name=it.ex.n,near=h=>daysSince(h.d)<=14&&(h.z&&h.z!=="altro"&&z!=="altro"?h.z===z:h.g===g);
-  const again=prefs.hurt.some(near);prefs.hurt=prefs.hurt.filter(h=>daysSince(h.d)<=60).concat({d:today(),g,n:name,z,s:!!strong});if(!prefs.off.includes(name))prefs.off.push(name);prefs.offz[name]=z;if(RET[z])prefs.ck[z]={d:today()};savePrefs();
+  const again=prefs.hurt.some(near);prefs.hurt=prefs.hurt.filter(h=>daysSince(h.d)<=60).concat({d:today(),g,n:name,z,s:!!strong});if(!prefs.off.includes(name))prefs.off.push(name);prefs.offz[name]=z;delete prefs.re[name];if(RET[z]){const o=prefs.ck[z];prefs.ck[z]={d:today(),ac:!!strong||!!(o&&o.ac)};delete prefs.rz[z];Object.keys(prefs.re).forEach(n=>{if(prefs.re[n].z===z||zAll(z,byName[n]))delete prefs.re[n];});}savePrefs();
   const cy=getCycle();Object.values(cy.lists).forEach(L=>Object.keys(L).forEach(k=>{if(L[k].n===name)delete L[k];}));DB.set("coachCycle",cy);
   const said=again?"<p>È la seconda segnalazione per <b>"+(z==="altro"?GRP[g]:WHERE[z]).toLowerCase()+"</b> in due settimane. Meglio farlo vedere a un professionista.</p>":"";
   if(it.fin)return hurtCardio(i,strong,said);
@@ -1188,13 +1266,14 @@ function applyHurt(i,z,strong){
   const busy=x=>keyOf(x).some(k=>!mine.includes(k)&&others.some(o=>keyOf(o).includes(k)));
   const sub=strong||all?null:softList(name,z,wp).find(x=>!dupUsed(x,used)&&!busy(x))||null;
   if(did.length&&!all){it.n0=it.n0||it.sets;it.log=did;it.sets=did.length;}
-  let nu=null;if(sub){const ex=byName[sub],p=presc(ex,i,wp.obj,wp.time);nu={v18:true,soft:true,ex,sets:2,reps:p.reps,rest:p.rest};if(!did.length&&it.s!=null){nu.s=it.s;nu.k=it.k;}nu.log=newLog(nu);state.workout.splice(did.length?i+1:i,did.length?0:1,nu);}
+  let nu=null;if(sub){const ex=byName[sub],p=presc(ex,i,wp.obj,wp.time);nu=gentle({v18:true,ex,sets:2,reps:p.reps,rest:p.rest});nu.soft=true;if(!did.length&&it.s!=null){nu.s=it.s;nu.k=it.k;}nu.log=newLog(nu);state.workout.splice(did.length?i+1:i,did.length?0:1,nu);}
   else if(!did.length)state.workout.splice(i,1);
   // la stessa zona: via per oggi anche gli esercizi non ancora iniziati che la caricano
-  const loads=e=>z==="ginocchio"?e.g==="gambe"&&["squat","lunge","iso"].includes(e.p):z==="spalla"?e.g==="spalle"&&e.p==="push_v":z==="schiena"&&(e.g==="femorali"&&e.p==="hinge"||e.g==="gambe"&&e.p==="squat"&&e.e.includes("bilanciere")),gone=[];
+  const loads=e=>zLoads(z,e)||(WBAN[z]||[]).includes(e.n)||(z==="spalla"&&strong&&e.p==="push_h"),gone=[];
   state.workout.filter(w=>w!==nu&&w!==it&&!w.fin&&loads(w.ex)&&!w.log.some(l=>l.done)).forEach(w=>{if(!strong&&weights().length<2)return;state.workout.splice(state.workout.indexOf(w),1);gone.push("<b>"+w.ex.n+"</b>");});
+  const less=z==="spalla"?state.workout.filter(w=>w!==nu&&w!==it&&!w.fin&&!w.rt&&w.ex.p==="push_h"&&!w.log.some(l=>l.done)):[];less.forEach(w=>{gentle(w);w.log=newLog(w);}); // spinte per il petto: più leggere da subito
   it.chg=null;rirAsk=-1;checkCardio(strong);if(!state.workout.length){state.wparams=null;clearSavedWorkout();}else saveWorkout();renderWO();
-  const tail=(gone.length?"<p>Per oggi "+(gone.length>1?"tolti":"tolto")+" anche "+gone.join(", ").replace(/, ([^,]*)$/," e $1")+": "+(gone.length>1?"caricano":"carica")+" la stessa zona.</p>":"")+said;
+  const tail=(gone.length?"<p>Per oggi "+(gone.length>1?"tolti":"tolto")+" anche "+gone.join(", ").replace(/, ([^,]*)$/," e $1")+": "+(gone.length>1?"caricano":"carica")+" la stessa zona.</p>":"")+(less.length?"<p>Più leggere da oggi le spinte per il petto: "+less.map(w=>"<b>"+w.ex.n+"</b>").join(", ")+".</p>":"")+said;
   if(strong)sheet("Fermati",c=>{c.innerHTML="<p>Niente sostituto: lascia riposare la zona. Se il dolore non passa, o se torna formicolio, perdita di forza o cedimento, senti un medico.</p>"+tail+STOP_HTML;},"Ho capito");
   else if(sub)sheet("Al suo posto: "+sub,c=>{c.innerHTML="<p>Due serie leggere, fermandoti quando ne avresti ancora almeno 4. Se il fastidio resta, smetti e saltalo.</p>"+tail;},"Ho capito");
   else sheet(all?"Segnato":"Per oggi saltalo",c=>{c.innerHTML="<p>"+(all?"":"Non ho un'alternativa più delicata adatta a questa seduta. ")+"<b>"+name+"</b> non verrà più proposto. Puoi rimetterlo dal Piano.</p>"+tail;},"Ho capito");
@@ -1222,7 +1301,10 @@ window.hurts=i=>{
     c.append(ch,q,no,si);
   },"Annulla");
 };
-window.unHurt=n=>{prefs.off=prefs.off.filter(x=>x!==n);delete prefs.offz[n];Object.keys(prefs.ck).forEach(z=>{if(!offZ(z))delete prefs.ck[z];});savePrefs();const c=getCycle(),K=keyOf(n);Object.values(c.lists).forEach(L=>Object.keys(L).forEach(k=>{if(!L[k].m&&K.includes(L[k].s.split("#")[0]))delete L[k];}));DB.set("coachCycle",c);refreshSetup();};
+window.unHurt=n=>{
+  const z=prefs.offz[n],k=CCUE[n]?0:startK(n);prefs.off=prefs.off.filter(x=>x!==n);delete prefs.offz[n];if(!CCUE[n])prefs.re[n]={z:z||"altro",k};
+  if(RET[z]){const c=prefs.ck[z]||(prefs.ck[z]={d:today()});if(!offOf(z).length){delete prefs.ck[z];prefs.rz[z]=today();}else{c.cl=(c.cl||[]).filter(x=>x!==n).concat(n);if(c.ok)c.d=today();}} // gli altri tornano uno alla volta
+  savePrefs();const c=getCycle(),K=keyOf(n);Object.values(c.lists).forEach(L=>Object.keys(L).forEach(k=>{if(!L[k].m&&K.includes(L[k].s.split("#")[0]))delete L[k];}));DB.set("coachCycle",c);refreshSetup();};
 
 /* --- copertura minima e durata reale --- */
 // Serie di una settimana normale, per gruppo, con durata, posto e attrezzi scelti ora
@@ -1234,8 +1316,9 @@ function planVol(){
 // Schiena delicata a casa: il rematore a un braccio è escluso, serve un appoggio o un elastico
 const noRow=wp=>wp.place!=="casa"||bare(wp)||!backCare()||wp.gear.has("elastici")?"":"Schiena scoperta: con "+(wp.gear.has("manubri")&&!wp.gear.has("panca")?"una panca inclinata o ":"")+"un elastico posso aggiungere un rematore.";
 function coverHtml(){
-  const T=planVol(),G=["petto","dorso","gambe","femorali"],z=G.filter(g=>!T[g]),low=G.filter(g=>T[g]&&T[g]<4),nm=g=>GRP[g].toLowerCase();let h="";
-  if(z.length)h+='<p><b>Restano scoperti: '+z.map(nm).join(", ")+'.</b> '+(z.includes("dorso")&&bare(snapshotParams())?'Per la schiena serve almeno un elastico.':z.includes("dorso")&&noRow(snapshotParams())?noRow(snapshotParams()):z.length===1&&z[0]==="gambe"&&offZ("ginocchio")?'È voluto: hai segnalato il ginocchio.':'Aggiungi minuti o attrezzi.')+'</p>';
+  const T=planVol(),G=["petto","dorso","gambe","femorali"],due=g=>g==="petto"&&offZ("spalla")?"la spalla":g==="gambe"&&offZ("ginocchio")?"il ginocchio":(g==="femorali"||g==="gambe"||g==="dorso")&&offZ("schiena")?"la schiena":"",z=G.filter(g=>!T[g]&&!due(g)),dz=G.filter(g=>!T[g]&&due(g)),low=G.filter(g=>T[g]&&T[g]<4&&!due(g)),nm=g=>GRP[g].toLowerCase();let h="";
+  if(z.length)h+='<p><b>Restano scoperti: '+z.map(nm).join(", ")+'.</b> '+(z.includes("dorso")&&bare(snapshotParams())?'Per la schiena serve almeno un elastico.':z.includes("dorso")&&noRow(snapshotParams())?noRow(snapshotParams()):'Aggiungi minuti o attrezzi.')+'</p>';
+  if(dz.length)h+='<p><b>Per ora fermi: '+dz.map(nm).join(", ")+'.</b> È voluto: hai segnalato '+[...new Set(dz.map(due))].join(" e ")+'.'+(dz.includes("dorso")&&noRow(snapshotParams())?' '+noRow(snapshotParams()):'')+'</p>';
   if(low.length)h+='<p>Sotto le 4 serie a settimana, il minimo utile: '+low.map(g=>nm(g)+" "+kg(Math.round(T[g]*10)/10)).join(", ")+'.</p>';
   if(state.time===20&&prefs.days<=3)h+='<p>20 minuti bastano per iniziare e mantenere. Per coprire tutto meglio 30-45.</p>';
   return h?'<div class="wk in cover">'+h+'</div>':"";
@@ -1265,9 +1348,9 @@ function save(){DB.set("coachState",{obj:state.obj,time:state.time,place:state.p
 function snapshotParams(){const W=weekNow();return {wk:W.w,calm:W.calm,cw:prefs.cardio,light:(W.w===1&&W.light)||rampOn(W),obj:state.obj,time:state.time,place:state.place,focus:state.focus,gear:new Set(state.gear),v:""};}
 function validParams(p){if(!p||typeof p!=="object"){const q=snapshotParams();q.wk=0;return q;}return {wk:[1,2,3,4].includes(p.wk)?p.wk:0,calm:!!p.calm,cw:CMIN.includes(p.cw)?p.cw:null,light:!!p.light,po:!!p.po,cf:Array.isArray(p.cf)?p.cf.filter(n=>byName[n]).slice(0,2):null,obj:OBJ[p.obj]?p.obj:state.obj,time:N_BY_TIME[p.time]?p.time:state.time,place:(p.place==="casa"||p.place==="palestra")?p.place:state.place,focus:p.free?FREE:FOCUS[p.focus]?p.focus:state.focus,free:!!p.free,note:typeof p.note==="string"?p.note.replace(/[<>&]/g,""):"",gear:Array.isArray(p.gear)?new Set(p.gear.filter(g=>typeof g==="string")):new Set(state.gear),v:VARS.includes(p.v)?p.v:"",t0:num(p.t0),t1:num(p.t1)};}
 function wpar(){return state.wparams||snapshotParams();}
-function saveWorkout(){try{DB.set("coachWParams",state.wparams?{obj:state.wparams.obj,time:state.wparams.time,place:state.wparams.place,focus:state.wparams.focus,free:!!state.wparams.free,po:!!state.wparams.po,note:state.wparams.note||"",gear:[...state.wparams.gear],v:state.wparams.v||"",wk:state.wparams.wk||0,light:!!state.wparams.light,calm:!!state.wparams.calm,cw:state.wparams.cw,cf:state.wparams.cf||null,t0:state.wparams.t0||0,t1:state.wparams.t1||0}:null);DB.set("coachWorkout",state.workout.map(it=>({name:it.ex?it.ex.n:"",sets:it.sets,reps:it.reps,rest:it.rest,fin:!!it.fin,v18:!!it.v18,s:it.s,k:it.k,goal:it.goal||0,chg:it.chg||null,rir:it.rir==null?null:it.rir,wm:it.wm||null,soft:!!it.soft,rt:!!it.rt,n0:it.n0||0,cm:it.cm||0,st:!!it.st,why:it.why||"",feel:it.feel||null,log:(Array.isArray(it.log)?it.log:[]).map(l=>({w:l.w==null?"":String(l.w),r:l.r==null?"":String(l.r),done:!!l.done,wu:!!l.wUser,ru:l.rUser!==false}))})));}catch(e){}}
+function saveWorkout(){try{DB.set("coachWParams",state.wparams?{obj:state.wparams.obj,time:state.wparams.time,place:state.wparams.place,focus:state.wparams.focus,free:!!state.wparams.free,po:!!state.wparams.po,note:state.wparams.note||"",gear:[...state.wparams.gear],v:state.wparams.v||"",wk:state.wparams.wk||0,light:!!state.wparams.light,calm:!!state.wparams.calm,cw:state.wparams.cw,cf:state.wparams.cf||null,t0:state.wparams.t0||0,t1:state.wparams.t1||0}:null);DB.set("coachWorkout",state.workout.map(it=>({name:it.ex?it.ex.n:"",sets:it.sets,reps:it.reps,rest:it.rest,fin:!!it.fin,v18:!!it.v18,s:it.s,k:it.k,goal:it.goal||0,chg:it.chg||null,rir:it.rir==null?null:it.rir,wm:it.wm||null,soft:!!it.soft,rt:!!it.rt,re:it.re||0,rv:it.rv||0,n0:it.n0||0,cm:it.cm||0,st:!!it.st,why:it.why||"",feel:it.feel||null,log:(Array.isArray(it.log)?it.log:[]).map(l=>({w:l.w==null?"":String(l.w),r:l.r==null?"":String(l.r),done:!!l.done,wu:!!l.wUser,ru:l.rUser!==false}))})));}catch(e){}}
 function clearSavedWorkout(){stopTimer();try{DB.set("coachWorkout",null);DB.set("coachWParams",null);DB.set("coachTimer",null);}catch(e){}}
-function restoreWorkout(){try{const raw=DB.get("coachWorkout",null);if(!Array.isArray(raw))return false;const out=[];raw.forEach(s=>{if(!s||typeof s!=="object")return;const ex=byName[s.name];if(!ex)return;let sets=parseInt(s.sets,10);if(!(sets>0))sets=3;sets=Math.min(sets,20);const srcLog=Array.isArray(s.log)?s.log:[];const log=[];for(let i=0;i<sets;i++){const l=srcLog[i]&&typeof srcLog[i]==="object"?srcLog[i]:{};log.push({w:l.w==null?"":String(l.w),r:l.r==null?"":String(l.r),done:!!l.done,wUser:l.wu!=null?!!l.wu:!(l.w==null||l.w===""),rUser:l.ru!=null?!!l.ru:!(l.r==null||l.r==="")});}const it={ex,sets,reps:s.reps==null?"":s.reps,rest:num(s.rest)>0?num(s.rest):60,fin:!!s.fin,log,v18:!!s.v18,goal:num(s.goal),chg:s.chg&&byName[s.chg.from]?s.chg:null,rir:[0,1,2,3].includes(s.rir)?s.rir:null,wm:s.wm&&typeof s.wm==="object"?s.wm:null,soft:!!s.soft,rt:!!s.rt,n0:num(s.n0)};if(it.fin){it.cm=num(s.cm)||5;it.st=!!s.st;it.why=typeof s.why==="string"?s.why.replace(/[<>&]/g,""):"";it.feel=FEEL[s.feel]?s.feel:null;}if(typeof s.s==="string"&&PREF[s.s.split("#")[0]]&&s.k!=null){it.s=s.s;it.k=s.k;}if(!it.v18&&ex.s&&!itemProgress(it))it.reps=KR.time;out.push(it);});if(out.length){state.workout=out;try{state.wparams=validParams(DB.get("coachWParams",null));}catch(e){state.wparams=validParams({});}state.workout.forEach(it=>{if(!it.v18)refill(it);});return true;}}catch(e){}return false;}
+function restoreWorkout(){try{const raw=DB.get("coachWorkout",null);if(!Array.isArray(raw))return false;const out=[];raw.forEach(s=>{if(!s||typeof s!=="object")return;const ex=byName[s.name];if(!ex)return;let sets=parseInt(s.sets,10);if(!(sets>0))sets=3;sets=Math.min(sets,20);const srcLog=Array.isArray(s.log)?s.log:[];const log=[];for(let i=0;i<sets;i++){const l=srcLog[i]&&typeof srcLog[i]==="object"?srcLog[i]:{};log.push({w:l.w==null?"":String(l.w),r:l.r==null?"":String(l.r),done:!!l.done,wUser:l.wu!=null?!!l.wu:!(l.w==null||l.w===""),rUser:l.ru!=null?!!l.ru:!(l.r==null||l.r==="")});}const it={ex,sets,reps:s.reps==null?"":s.reps,rest:num(s.rest)>0?num(s.rest):60,fin:!!s.fin,log,v18:!!s.v18,goal:num(s.goal),chg:s.chg&&byName[s.chg.from]?s.chg:null,rir:[0,1,2,3].includes(s.rir)?s.rir:null,wm:s.wm&&typeof s.wm==="object"?s.wm:null,soft:!!s.soft,rt:!!s.rt,re:s.rt&&[1,2,3,4].includes(s.re)?s.re:0,rv:s.rt?(s.rv===3?3:4):0,n0:num(s.n0)};if(it.fin){it.cm=num(s.cm)||5;it.st=!!s.st;it.why=typeof s.why==="string"?s.why.replace(/[<>&]/g,""):"";it.feel=FEEL[s.feel]?s.feel:null;}if(typeof s.s==="string"&&PREF[s.s.split("#")[0]]&&s.k!=null){it.s=s.s;it.k=s.k;}if(!it.v18&&ex.s&&!itemProgress(it))it.reps=KR.time;out.push(it);});if(out.length){state.workout=out;try{state.wparams=validParams(DB.get("coachWParams",null));}catch(e){state.wparams=validParams({});}state.workout.forEach(it=>{if(!it.v18)refill(it);});return true;}}catch(e){}return false;}
 
 const REPLACE_MSG="La seduta in corso ha dei progressi (serie spuntate o kg/reps inseriti). Se continui, verrà sostituita e perderai i progressi. Continuare?";
 const SWAP_MSG="Se cambi questo esercizio, perderai i kg, le reps e le spunte inseriti per questo esercizio. Continuare?";
@@ -1289,7 +1372,7 @@ function build(v,how,obj){
   const m=makePlan(wp);
   if(m.ad&&m.ad.q<.6&&!how){askAdapt(m.ad,v,obj);return false;}
   if(m.ad)wp.note=adText(m.ad);
-  if(!m.list.length){alert(["Dorso","Pull (tirata)"].includes(wp.focus)?"Per allenare il dorso serve almeno un attrezzo tra manubri, lat machine, rack o elastici.":"Per questa seduta non trovo esercizi adatti: aggiungi un attrezzo, oppure togli una zona delicata nella scheda Piano.");return false;}
+  if(!m.list.length){alert(["Dorso","Pull (tirata)"].includes(wp.focus)?"Per allenare il dorso serve almeno un attrezzo tra manubri, lat machine, rack o elastici.":(z=>z?"Con quello che hai segnalato ("+RET[z].a+") questa seduta per ora resta ferma. Scegli un altro gruppo, e se il dolore continua fallo vedere a un professionista.":"Per questa seduta non trovo esercizi adatti: aggiungi un attrezzo, oppure togli una zona delicata nella scheda Piano.")(Object.keys(RET).find(z=>(prefs.ck[z]||{}).ac&&offZ(z))));return false;}
   const c=getCycle(),key=cycleKey(wp);c.lists[key]=Object.assign(c.lists[key]||{},m.picks);DB.set("coachCycle",c);
   rirAsk=-1;openIt=null;state.wparams=wp;state.workout=m.list.map(x=>{const it=Object.assign({v18:true},x);it.log=newLog(it);return it;});
   renderWO();save();setSetupOpen(false);window.scrollTo(0,0);return true;
@@ -1319,7 +1402,7 @@ function freePresc(){const wp=wpar();weights().forEach((it,i)=>{if(it.soft||it.l
 function freeDone(){freePresc();rirAsk=-1;save();renderWO();}
 function freeAdd(ex,n,fresh){
   if(fresh){const wp=snapshotParams();Object.assign(wp,{free:true,focus:FREE,time:60,cw:0,v:""});state.wparams=wp;state.workout=[];}
-  const wp=wpar(),pos=weights().length,p=presc(ex,pos,wp.obj,wp.time),it={v18:true,ex,sets:n,reps:p.reps,rest:p.rest};it.log=newLog(it);state.workout.splice(pos,0,it);freeDone();
+  const wp=wpar(),pos=weights().length,p=presc(ex,pos,wp.obj,wp.time),it=gentle({v18:true,ex,sets:n,reps:p.reps,rest:p.rest});it.log=newLog(it);state.workout.splice(pos,0,it);freeDone();
 }
 window.freeSets=(i,d)=>{const it=state.workout[i];if(!it)return;
   if(d>0){if(it.sets>=6)return;const l=it.log[it.log.length-1];it.log.push({w:l.w,r:l.r,done:false,wUser:!!l.wUser,rUser:false});}
@@ -1382,7 +1465,7 @@ function replaceEx(i,ex){
     else{L[it.k]={s:it.s,n:ex.n,m:1};it.chg.today=false;}
     DB.set("coachCycle",c);
   }
-  it.rir=null;it.wm=null;it.soft=false;it.rt=false;it.n0=0;it.feel=null;rirAsk=-1;it.log=newLog(it);saveWorkout();renderWO();return true;
+  it.rir=null;it.wm=null;gentle(it);it.n0=0;it.feel=null;rirAsk=-1;it.log=newLog(it);saveWorkout();renderWO();return true;
 }
 window.onlyToday=i=>{const it=state.workout[i];if(!it||!it.chg)return;const c=getCycle(),L=c.lists[cycleKey(wpar())];if(L){if(it.chg.was)L[it.k]=it.chg.was;else delete L[it.k];DB.set("coachCycle",c);}it.chg.today=true;saveWorkout();renderWO();};
 function slotKey(it){if(it.s)return it.s.split("#")[0];const e=it.ex,k=Object.keys(PREF).find(x=>PREF[x].some(n=>n.replace("*","")===e.n));return k||(PREF[e.g+"/"+e.p]?e.g+"/"+e.p:PREF[e.g]?e.g:e.g==="spalle"?"spalle/lat":"");}
@@ -1482,13 +1565,13 @@ function renderWO(){
     if(wp.free&&it.fin&&i===weights().length)h+=addBtn;
     const ex=it.ex,k=kind(ex),comp=ex.t==="comp",sec=isSec(it),cls=it.fin?"fin":(comp?"comp":""),bcls=it.fin?"grp":(comp?"comp":"iso"),btxt=it.fin?(it.st?"Cardio tranquillo":"Cardio intenso"):(comp?"Multiarticolare":"Isolamento");
     const setsTxt=it.fin?(it.st?it.cm+" minuti":it.sets+(it.sets===1?" giro":" giri")+": 30 secondi forti, 30 lenti"):(it.sets+" × "+(sec?(it.goal||20)+" secondi":it.reps));
-    const sug=it.fin||(ex.s&&!sec)?null:sugOf(it),tip=it.fin?"":tipOf(ex,wp.obj,i),hasKg=!it.fin&&(k==="load"||k==="ballast"||k==="band"),canStep=k==="load"||k==="ballast";
+    const sug=it.fin||(ex.s&&!sec)?null:sugOf(it),tip=it.fin?"":it.rt&&!it.re&&it.reps==="8-10"&&REDX[ex.n]||tipOf(ex,wp.obj,i),hasKg=!it.fin&&(k==="load"||k==="ballast"||k==="band"),canStep=k==="load"||k==="ballast";
     h+='<div class="ex '+cls+'" data-i="'+i+'">'
       +'<button class="name" aria-expanded="true" onclick="toggleEx('+i+')"><span class="num">'+(i+1)+'</span><span class="nm">'+ex.n+(ex.u?' <span style="color:var(--mut);font-weight:500;font-size:13px">(per lato)</span>':'')+'<em></em></span>'+ic('down')+'</button><div class="exb">'
       +'<div class="meta"><span class="badge '+bcls+'">'+btxt+'</span>'+(it.fin?'':'<span class="badge grp">'+GRP[ex.g]+'</span>')+'<span class="howto" onclick="this.parentNode.parentNode.querySelector(\'.cue\').classList.toggle(\'on\')">Come si fa ▾</span></div>'
       +'<div class="cue">'+cueOf(ex)+'</div>'
       +(it.chg?'<div class="chg">'+(it.chg.today?'Cambiato <b>solo per oggi</b>':'Cambiato per tutto il ciclo <button onclick="onlyToday('+i+')">Solo oggi</button>')+'</div>':'')
-      +'<div class="presc">'+setsTxt+(it.fin?"":' <span class="rir">· '+(sec?"fermati se perdi la posizione":risOf(it.soft?4:wp.wk,wp.obj,isLight(wp))+" di riserva")+'</span>')+'</div>'
+      +'<div class="presc">'+setsTxt+(it.fin?"":' <span class="rir">· '+(sec?"fermati se perdi la posizione":(it.rv===3?"3 o più":risOf(it.soft?4:wp.wk,wp.obj,isLight(wp)))+" di riserva")+'</span>')+'</div>'
       +(it.fin?'<div class="alt">'+paceOf(it,wp)+'</div>'+(it.why?'<div class="hint" style="cursor:default">'+it.why+'</div>':'')+(cardioTip(it,wp)?'<div class="last"><span>'+cardioTip(it,wp)+'</span></div>':''):'')
       +(ex.a?'<div class="alt">→ alt: <b>'+ex.a+'</b></div>':'')+(tip?'<div class="alt">'+tip+'</div>':'')
       +(sug?(canStep?'<button class="last" aria-expanded="false" onclick="toggleStep(this)"><span>'+sug.txt+'</span>'+ic('sliders')+'</button><div class="stepbox"><span>Di quanto sali</span>'+stepOpts(ex).map(s=>'<button class="chip small" aria-pressed="'+(s===stepFor(ex,num(it.log[0].w)))+'" onclick="setStep('+i+','+s+')">'+kg(s)+' kg</button>').join('')+'</div>':'<div class="last"><span>'+sug.txt+'</span></div>'):'')
@@ -1548,7 +1631,7 @@ function saveSession(){
   state.workout.forEach(it=>{
     const sets=it.log.map(l=>({w:num(l.w),r:num(l.r),done:!!l.done}));const x={name:it.ex.n,sets};
     if(it.fin){x.fin=true;const d=sets.filter(l=>l.done).length;if(d){x.st=!!it.st;x.cm=it.st?cMin(it):d;if(it.feel)x.feel=it.feel;if(wp.wk===4||wp.calm||isLight(wp))x.cx=true;}}else if(it.v18){x.range=it.reps;x.n=it.n0||it.sets;if(isSec(it))x.goal=it.goal||20;if(it.rir!=null)x.rir=it.rir;else{const D=it.log.filter(l=>l.done);if(D.length&&hasStep(it.ex)&&D.every(l=>!l.rUser))x.nc=true;} // solo spunte: ripetizioni non confermate
-      if(wp.wk===4||it.soft)x.deload=true;if(it.soft)x.soft=true;if(it.rt)x.rt=true;{const g=Object.keys(shPost(it.ex)).find(k=>shPost(it.ex)[k]===1);if((F0[g]||0)>=4)x.tired=true;}}
+      if(wp.wk===4||it.soft)x.deload=true;if(it.soft)x.soft=true;if(it.rt){x.rt=true;x.rv=it.rv||4;if(it.re)x.re=it.re;}{const g=Object.keys(shPost(it.ex)).find(k=>shPost(it.ex)[k]===1);if((F0[g]||0)>=4)x.tired=true;}}
     s.items.push(x);
     const ws=it.ex.e.includes("elastici")?[]:sets.filter(x=>x.done&&x.w>0);
     if(sets.some(x=>x.done))anyDone=true;
@@ -1556,6 +1639,12 @@ function saveSession(){
   });
   if(!anyDone){toast("Spunta almeno una serie ✓");return;}
   s.items.forEach(x=>applyItem(P,s,x));
+  { // sedute di rientro fatte: contano solo con almeno una serie
+    const did=s.items.filter(x=>x.rt&&x.sets.some(l=>l.done)&&!prefs.off.includes(x.name)),Z={};let nw=false;
+    did.forEach(x=>{if(!x.re||reK(x.name)==null)return;const r=prefs.re[x.name]||(prefs.re[x.name]={z:Object.keys(prefs.rz).find(z=>zAll(z,byName[x.name]))||"altro",k:0});r.k=Math.max(r.k,x.re);nw=true;});
+    s.items.filter(x=>x.rt&&!x.re&&x.sets.some(l=>l.done)).forEach(x=>Object.keys(RET).forEach(z=>{if(offZ(z)&&zAll(z,byName[x.name]))Z[z]=1;}));
+    Object.keys(Z).forEach(z=>{const c=prefs.ck[z];if(c&&c.ok){c.c=(c.c||0)+1;nw=true;}});if(nw)savePrefs();
+  }
   if(!s.items.some(x=>!x.fin&&x.sets.some(l=>l.done)))s.co=true; // solo cardio: non conta come seduta di pesi
   if(s.free&&!s.co){const D=s.items.filter(x=>!x.fin).map(x=>x.sets.filter(l=>l.done).length);if(D.filter(n=>n>=2).length<3||D.reduce((a,b)=>a+b,0)<(wp.wk===4?6:8))s.small=true;} // troppo breve per contare nella settimana
   if(s.v!=="L"&&!s.co&&!s.small)countSession();log.push(s);DB.set("coachLog",log);DB.set("coachEx",rec);DB.set("coachProg",P);state.workout=[];state.wparams=null;clearSavedWorkout();renderWO();toast("Seduta salvata ");renderDiario();if(s.small)sheet("Seduta salvata",c=>{c.innerHTML="<p>È breve: vale per carichi e serie, ma non come seduta della settimana.</p>";},"Ho capito");
@@ -1653,7 +1742,7 @@ document.getElementById("build").onclick=()=>{if(state.workout.length&&!confirm(
 /* ============ DIARIO ============ */
 function spark(vals){if(vals.length<2)return"";const w=200,h=40,mn=Math.min(...vals),mx=Math.max(...vals),rng=mx-mn||1;const pts=vals.map((v,i)=>(i/(vals.length-1)*w).toFixed(1)+","+(h-((v-mn)/rng)*(h-6)-3).toFixed(1)).join(" ");return'<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="40" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="#b2f035" stroke-width="2"/></svg>';}
 const DATA_KEYS=["coachState","coachLog","coachEx","coachBW","coachWater","coachProtein","coachProfile","coachPrefs","coachCycle","coachProg"];
-function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:"0.295",data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="grafit-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast("Backup esportato");}
+function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:"0.296",data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="grafit-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast("Backup esportato");}
 function importData(file){const r=new FileReader();r.onload=function(){try{const j=JSON.parse(r.result);const d=(j&&j.data)?j.data:j;if(d.coachLog!=null)if(d.coachProg==null||d.coachCycle==null)["coachProg","coachCycle"].forEach(function(key){localStorage.removeItem(key);});DATA_KEYS.forEach(function(key){if(d[key]!=null)DB.set(key,d[key]);});toast("Diario importato");setTimeout(function(){location.reload();},700);}catch(e){toast("File non valido");}};r.readAsText(file);}
 window.exportData=exportData;window.importData=importData;
 function renderDiario(){
@@ -1703,9 +1792,9 @@ function renderPiano(){
     ["Cosa monitorare","Peso (andamento al mattino) · girovita all'ombelico · foto nelle stesse condizioni · i carichi non devono crollare."],
   ];
   h+='<div class="card"><h3>Il metodo</h3>';info.forEach(x=>{h+='<details class="acc"><summary>'+x[0]+'</summary><div class="bd">'+x[1]+'</div></details>';});h+='</div>';
-  h+='<div class="card"><h3>Installa su iPhone</h3><div class="mini">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e funziona offline. Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.<br><br><b style="color:var(--teal)">Versione 0.295 · '+EX.length+' esercizi caricati.</b><br><span style="font-size:11px">Se qui non leggi 197 esercizi, la tua app sta usando una copia vecchia: reimporta il file.</span></div></div>';
+  h+='<div class="card"><h3>Installa su iPhone</h3><div class="mini">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e funziona offline. Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.<br><br><b style="color:var(--teal)">Versione 0.296 · '+EX.length+' esercizi caricati.</b><br><span style="font-size:11px">Se qui non leggi 197 esercizi, la tua app sta usando una copia vecchia: reimporta il file.</span></div></div>';
   el.innerHTML=h;{const F=document.getElementById("profForm");profileForm(F);chipsIn(F,"Quanto pesa il tuo bilanciere vuoto?",[10,15,20].map(x=>[x,x+" kg"]),v=>(num(prefs.bar)||20)===v,v=>{setPref("bar",v);state.workout.forEach((x,i)=>paintWarm(i));});
-    if(prefs.off.length){const d=document.createElement("div");d.className="field";d.innerHTML='<div class="flabel">Tolti perché davano fastidio. Tocca per rimettere</div><div class="chips"></div>';prefs.off.forEach(n=>{const b=document.createElement("button");b.className="chip small";b.textContent=n;b.onclick=()=>{unHurt(n);renderPiano();};d.lastChild.appendChild(b);});F.appendChild(d);}}
+    if(prefs.off.length){const d=document.createElement("div");d.className="field";d.innerHTML='<div class="flabel">Tolti perché davano fastidio. Tocca per rimettere</div><div class="chips"></div>';prefs.off.forEach(n=>{const b=document.createElement("button");b.className="chip small";b.textContent=n;b.onclick=()=>{unHurt(n);renderPiano();reInfo(n);};d.lastChild.appendChild(b);});F.appendChild(d);}}
   el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=plans()[+b.dataset.p];if(p)loadPreset(p[2],p[3],p[4]);});
 }
 function openPlan(p){loadPreset(p[2],p[3],p[4],true);}
