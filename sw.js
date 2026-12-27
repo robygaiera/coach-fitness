@@ -1,7 +1,7 @@
 /* Service worker: notifiche push di fine recupero e copia dell'app per aprirla senza rete.
    Pagina: prima la rete, così le versioni nuove arrivano subito; se non risponde entro 3 secondi, l'ultima copia salvata.
    Font, icone e manifest: prima la copia, che si rinnova in sottofondo. Tutto il resto non passa da qui. */
-var CACHE = "grafit-1";
+var CACHE = "grafit-2";
 var PAGES = ["app.html", "index.html", "./"];
 var FILES = ["manifest.webmanifest", "fonts/grafit.woff2", "fonts/urbanist.woff2", "icons/icon-192.png", "icons/icon-512.png"];
 function abs(p) { return new URL(p, self.registration.scope).href; }
