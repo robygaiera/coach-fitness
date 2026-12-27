@@ -117,7 +117,7 @@
 (function(){var PASS="Azzurr02k26!";var g=document.getElementById("authGate");if(localStorage.getItem("coachOK")==="1"){g.remove();return;}function t(){if(document.getElementById("authPw").value===PASS){localStorage.setItem("coachOK","1");g.remove();}else{document.getElementById("authErr").textContent="Password errata";}}document.getElementById("authBtn").onclick=t;document.getElementById("authPw").addEventListener("keydown",function(e){if(e.key==="Enter")t();});})();
 </script>
 <header>
-  <div class="brand"><div class="dot"></div><div><h1>Coach · Fitness</h1><p>Allenamento · Diario · v10</p></div></div>
+  <div class="brand"><div class="dot"></div><div><h1>Coach · Fitness</h1><p>Allenamento · Diario · v11</p></div></div>
 </header>
 <nav class="tabs">
   <button class="tab on" data-t="allena">🏋️ Allena</button>
@@ -406,7 +406,9 @@ function clearSavedWorkout(){try{DB.set("coachWorkout",null);DB.set("coachTimer"
 function restoreWorkout(){try{const raw=DB.get("coachWorkout",null);if(!Array.isArray(raw))return false;const byName={};EX.forEach(e=>{byName[e.n]=e;});const out=[];raw.forEach(s=>{if(!s||typeof s!=="object")return;const ex=byName[s.name];if(!ex)return;let sets=parseInt(s.sets,10);if(!(sets>0))sets=3;sets=Math.min(sets,20);const srcLog=Array.isArray(s.log)?s.log:[];const log=[];for(let i=0;i<sets;i++){const l=srcLog[i]&&typeof srcLog[i]==="object"?srcLog[i]:{};log.push({w:l.w==null?"":String(l.w),r:l.r==null?"":String(l.r),done:!!l.done,wUser:l.wu!=null?!!l.wu:!(l.w==null||l.w==="")});}out.push({ex,sets,reps:s.reps==null?"":s.reps,rest:num(s.rest)>0?num(s.rest):60,fin:!!s.fin,log});});if(out.length){state.workout=out;return true;}}catch(e){}return false;}
 
 const REPLACE_MSG="La seduta in corso ha dei progressi (serie spuntate o kg/reps inseriti). Se continui, verrà sostituita e perderai i progressi. Continuare?";
-function hasProgress(){return state.workout.some(it=>Array.isArray(it.log)&&it.log.some(l=>l.done||(l.r!=null&&String(l.r).trim()!=="")||(l.w!=null&&String(l.w).trim()!==""&&l.wUser!==false)));}
+const SWAP_MSG="Se cambi questo esercizio, perderai i kg, le reps e le spunte inseriti per questo esercizio. Continuare?";
+function itemProgress(it){return Array.isArray(it.log)&&it.log.some(l=>l.done||(l.r!=null&&String(l.r).trim()!=="")||(l.w!=null&&String(l.w).trim()!==""&&l.wUser!==false));}
+function hasProgress(){return state.workout.some(itemProgress);}
 function confirmReplace(){return !state.workout.length||!hasProgress()||confirm(REPLACE_MSG);}
 
 /* ============ BUILD ============ */
@@ -423,7 +425,7 @@ function build(){
   if(o.fin&&state.time>=30){const f=pick("finisher",null,used);if(f)state.workout.push({ex:f,sets:3,reps:'30-45"',rest:30,fin:true,log:Array.from({length:3},()=>({w:"",r:"",done:false}))});}
   renderWO();save();
 }
-function swapEx(i){const it=state.workout[i],cur=it.ex,used=new Set(state.workout.map(w=>w.ex.n));used.delete(cur.n);const ex=pick(cur.g,cur.p,used)||pick(cur.g,null,used);if(!ex)return;const comp=ex.t==="comp",o=OBJ[state.obj];it.ex=ex;if(!it.fin){it.reps=comp?o.compRep:o.isoRep;it.rest=comp?o.compRest:o.isoRest;}saveWorkout();renderWO();}
+function swapEx(i){const it=state.workout[i];if(!it)return;const cur=it.ex,used=new Set(state.workout.map(w=>w.ex.n));const ex=pick(cur.g,cur.p,used)||pick(cur.g,null,used);if(!ex)return;if(itemProgress(it)&&!confirm(SWAP_MSG))return;const comp=ex.t==="comp",o=OBJ[state.obj];it.ex=ex;if(!it.fin){it.reps=comp?o.compRep:o.isoRep;it.rest=comp?o.compRest:o.isoRest;}it.log=Array.from({length:it.sets},()=>({w:"",r:"",done:false}));saveWorkout();renderWO();}
 window.swapEx=swapEx;
 
 /* ============ RENDER WORKOUT ============ */
@@ -473,7 +475,8 @@ function saveSession(){
     const sets=it.log.map(l=>({w:num(l.w),r:num(l.r),done:!!l.done}));
     s.items.push({name:it.ex.n,sets});
     const ws=sets.filter(x=>x.done&&x.w>0);
-    if(ws.length){anyDone=true;const top=ws.reduce((a,b)=>b.w>=a.w?b:a);const hi=topRep(it.reps);const prev=rec[it.ex.n]||{};rec[it.ex.n]={w:top.w,r:top.r,date:s.d,ready:hi?ws.every(x=>x.r>=hi):false,best:Math.max(top.w,prev.best||0)};}
+    if(sets.some(x=>x.done))anyDone=true;
+    if(ws.length){const top=ws.reduce((a,b)=>b.w>=a.w?b:a);const hi=topRep(it.reps);const prev=rec[it.ex.n]||{};rec[it.ex.n]={w:top.w,r:top.r,date:s.d,ready:hi?ws.every(x=>x.r>=hi):false,best:Math.max(top.w,prev.best||0)};}
   });
   if(!anyDone){toast("Spunta almeno una serie ✓");return;}
   log.push(s);DB.set("coachLog",log);DB.set("coachEx",rec);state.workout=[];clearSavedWorkout();renderWO();toast("Seduta salvata 💪");renderDiario();
@@ -498,7 +501,7 @@ document.getElementById("regen").onclick=()=>{if(confirmReplace())build();};
 /* ============ DIARIO ============ */
 function spark(vals){if(vals.length<2)return"";const w=200,h=40,mn=Math.min(...vals),mx=Math.max(...vals),rng=mx-mn||1;const pts=vals.map((v,i)=>(i/(vals.length-1)*w).toFixed(1)+","+(h-((v-mn)/rng)*(h-6)-3).toFixed(1)).join(" ");return'<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="40" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="#12a19a" stroke-width="2"/></svg>';}
 const DATA_KEYS=["coachState","coachLog","coachEx","coachBW","coachWater","coachProtein","coachProfile"];
-function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:10,data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="coach-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast("Backup esportato");}
+function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:11,data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="coach-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast("Backup esportato");}
 function importData(file){const r=new FileReader();r.onload=function(){try{const j=JSON.parse(r.result);const d=(j&&j.data)?j.data:j;DATA_KEYS.forEach(function(key){if(d[key]!=null)DB.set(key,d[key]);});toast("Diario importato");setTimeout(function(){location.reload();},700);}catch(e){toast("File non valido");}};r.readAsText(file);}
 window.exportData=exportData;window.importData=importData;
 function renderDiario(){
@@ -520,7 +523,7 @@ function renderDiario(){
   // storico
   h+='<div class="card"><h3>🗓️ Sedute recenti</h3>';
   if(!log.length)h+='<div class="mini">Nessuna seduta salvata.</div>';
-  else{[...log].reverse().slice(0,10).forEach((s,idx)=>{const top=s.items.map(it=>{const ws=it.sets.filter(x=>x.done&&x.w>0);if(!ws.length)return null;const t=ws.reduce((a,b)=>b.w>=a.w?b:a);return it.name+" "+t.w+"×"+t.r;}).filter(Boolean).slice(0,3).join(" · ");h+='<div class="sess"><div class="d">'+s.d+' · '+s.focus+' · '+(OBJ[s.obj]?OBJ[s.obj].label:s.obj)+'</div>'+(top||'<span class="mini">nessuna serie completata</span>')+'</div>';});
+  else{[...log].reverse().slice(0,10).forEach((s,idx)=>{const top=s.items.map(it=>{const ws=it.sets.filter(x=>x.done&&x.w>0);if(ws.length){const t=ws.reduce((a,b)=>b.w>=a.w?b:a);return it.name+" "+t.w+"×"+t.r;}const ds=it.sets.filter(x=>x.done);if(!ds.length)return null;const tr=ds.reduce((a,b)=>b.r>=a.r?b:a);return tr.r>0?it.name+" "+tr.r+" reps":it.name;}).filter(Boolean).slice(0,3).join(" · ");h+='<div class="sess"><div class="d">'+s.d+' · '+s.focus+' · '+(OBJ[s.obj]?OBJ[s.obj].label:s.obj)+'</div>'+(top||'<span class="mini">nessuna serie completata</span>')+'</div>';});
     h+='<div style="margin-top:10px"><button class="preset" style="width:100%" onclick="clearLog()">🗑️ Svuota diario</button></div>';}
   h+='</div>';
   el.innerHTML=h;
@@ -547,7 +550,7 @@ function renderPiano(){
     ["📏 Cosa monitorare","Peso (trend mattutino) · girovita all'ombelico · foto stesse condizioni · i carichi non devono crollare."],
   ];
   h+='<div class="card"><h3>📖 Il metodo</h3>';info.forEach(x=>{h+='<details class="acc"><summary>'+x[0]+'</summary><div class="bd">'+x[1]+'</div></details>';});h+='</div>';
-  h+='<div class="card"><h3>📲 Installa su iPhone</h3><div class="mini">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e funziona offline. Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.<br><br><b style="color:var(--teal)">✅ Versione 10 · '+EX.length+' esercizi caricati.</b><br><span style="font-size:11px">Se qui non leggi ~196 esercizi, la tua app sta usando una copia vecchia: reimporta il file.</span></div></div>';
+  h+='<div class="card"><h3>📲 Installa su iPhone</h3><div class="mini">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e funziona offline. Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.<br><br><b style="color:var(--teal)">✅ Versione 11 · '+EX.length+' esercizi caricati.</b><br><span style="font-size:11px">Se qui non leggi ~196 esercizi, la tua app sta usando una copia vecchia: reimporta il file.</span></div></div>';
   el.innerHTML=h;
 }
 window.loadPreset=(focus,obj)=>{if(!confirmReplace())return;state.focus=focus;state.obj=obj;const f=document.getElementById("focus");f.value=focus;refreshChips();switchTab("allena");build();};
