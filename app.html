@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <meta name="theme-color" content="#0f1720">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Coach · Fitness</title>
 <style>
   :root{--bg:#0f1720;--card:#16212e;--card2:#1d2b3a;--line:#28384a;--txt:#e8eef4;--mut:#8ea3b8;
@@ -106,6 +108,12 @@
   .presets{display:flex;gap:5px;margin-top:8px;overflow-x:auto}
   .pchip{flex:0 0 auto;padding:6px 11px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--mut);font-size:12px;font-weight:700;cursor:pointer}
   .pchip.on{background:var(--card2);color:var(--txt);border-color:var(--teal)}
+  .pushrow{margin-top:8px}
+  .pushbtn{min-height:40px;padding:10px 12px;font-size:12.5px}
+  .pushbtn[aria-pressed="true"]{background:var(--card2);color:var(--txt);border-color:var(--teal)}
+  .pushstatus{font-size:11px;color:var(--mut);margin-top:6px;line-height:1.45}
+  .pushstatus:empty{display:none}
+  .pushrow.hidden,.pushbtn.hidden{display:none}
 </style>
 </head>
 <body>
@@ -119,7 +127,7 @@
 (function(){var PASS="Azzurr02k26!";var g=document.getElementById("authGate");if(localStorage.getItem("coachOK")==="1"){g.remove();return;}function t(){if(document.getElementById("authPw").value===PASS){localStorage.setItem("coachOK","1");g.remove();}else{document.getElementById("authErr").textContent="Password errata";}}document.getElementById("authBtn").onclick=t;document.getElementById("authPw").addEventListener("keydown",function(e){if(e.key==="Enter")t();});})();
 </script>
 <header>
-  <div class="brand"><div class="dot"></div><div><h1>Coach · Fitness</h1><p>Allenamento · Diario · v14</p></div></div>
+  <div class="brand"><div class="dot"></div><div><h1>Coach · Fitness</h1><p>Allenamento · Diario · v15</p></div></div>
 </header>
 <nav class="tabs">
   <button class="tab on" data-t="allena">🏋️ Allena</button>
@@ -157,6 +165,11 @@
     </div>
   </div>
   <div class="presets" id="presetsT"></div>
+  <div class="pushrow hidden" id="pushRow">
+    <button class="pchip pushbtn" id="pushToggle" type="button" aria-pressed="false">🔔 Avviso a schermo bloccato</button>
+    <button class="pchip pushbtn hidden" id="pushTest" type="button">Prova avviso</button>
+    <div class="pushstatus" id="pushStatus"></div>
+  </div>
 </div>
 
 <script>
@@ -519,7 +532,7 @@ document.getElementById("regen").onclick=()=>{if(confirmReplace())build();};
 /* ============ DIARIO ============ */
 function spark(vals){if(vals.length<2)return"";const w=200,h=40,mn=Math.min(...vals),mx=Math.max(...vals),rng=mx-mn||1;const pts=vals.map((v,i)=>(i/(vals.length-1)*w).toFixed(1)+","+(h-((v-mn)/rng)*(h-6)-3).toFixed(1)).join(" ");return'<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="40" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="#12a19a" stroke-width="2"/></svg>';}
 const DATA_KEYS=["coachState","coachLog","coachEx","coachBW","coachWater","coachProtein","coachProfile"];
-function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:14,data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="coach-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast("Backup esportato");}
+function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:15,data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="coach-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast("Backup esportato");}
 function importData(file){const r=new FileReader();r.onload=function(){try{const j=JSON.parse(r.result);const d=(j&&j.data)?j.data:j;DATA_KEYS.forEach(function(key){if(d[key]!=null)DB.set(key,d[key]);});toast("Diario importato");setTimeout(function(){location.reload();},700);}catch(e){toast("File non valido");}};r.readAsText(file);}
 window.exportData=exportData;window.importData=importData;
 function renderDiario(){
@@ -568,7 +581,7 @@ function renderPiano(){
     ["📏 Cosa monitorare","Peso (trend mattutino) · girovita all'ombelico · foto stesse condizioni · i carichi non devono crollare."],
   ];
   h+='<div class="card"><h3>📖 Il metodo</h3>';info.forEach(x=>{h+='<details class="acc"><summary>'+x[0]+'</summary><div class="bd">'+x[1]+'</div></details>';});h+='</div>';
-  h+='<div class="card"><h3>📲 Installa su iPhone</h3><div class="mini">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e funziona offline. Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.<br><br><b style="color:var(--teal)">✅ Versione 14 · '+EX.length+' esercizi caricati.</b><br><span style="font-size:11px">Se qui non leggi ~196 esercizi, la tua app sta usando una copia vecchia: reimporta il file.</span></div></div>';
+  h+='<div class="card"><h3>📲 Installa su iPhone</h3><div class="mini">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e funziona offline. Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.<br><br><b style="color:var(--teal)">✅ Versione 15 · '+EX.length+' esercizi caricati.</b><br><span style="font-size:11px">Se qui non leggi ~196 esercizi, la tua app sta usando una copia vecchia: reimporta il file.</span></div></div>';
   el.innerHTML=h;
 }
 window.loadPreset=(focus,obj)=>{if(!confirmReplace())return;state.focus=focus;state.obj=obj;const f=document.getElementById("focus");f.value=focus;refreshChips();switchTab("allena");build();};
@@ -597,15 +610,15 @@ function wakeOff(){try{if(T.wake){T.wake.release();T.wake=null;}}catch(e){}}
 function paint(){clock.textContent=fmt(Math.max(0,T.left));}
 function setDur(s){T.dur=s;if(!T.running){T.left=s;paint();}hl(s);}
 function saveTimer(){try{DB.set("coachTimer",{dur:T.dur,left:T.left,running:!!T.running,endAt:T.endAt||0,mode:T.mode||(T.running?"running":"idle")});}catch(e){}}
-function restoreTimer(){try{const s=DB.get("coachTimer",null);if(!s||typeof s!=="object")return;const dur=num(s.dur)>0?num(s.dur):90;T.dur=dur;let left=s.left==null?dur:num(s.left);if(!(left>=0))left=dur;left=Math.min(left,86400);const mode=s.mode||(s.running?"running":"idle");if(mode==="finished"){T.mode="finished";T.left=0;T.running=false;T.endAt=0;clock.classList.add("done");dock.classList.add("ring");tlabel.textContent="✅ Recupero finito!";toggleBtn.textContent="Start";toggleBtn.classList.remove("pause");hl(dur);paint();return;}if(mode==="running"&&num(s.endAt)>0){const rem=Math.round((num(s.endAt)-Date.now())/1e3);if(rem<=0){T.mode="finished";T.left=0;T.running=false;T.endAt=num(s.endAt);clock.classList.add("done");dock.classList.add("ring");tlabel.textContent="✅ Recupero finito!";toggleBtn.textContent="Start";toggleBtn.classList.remove("pause");hl(dur);paint();saveTimer();return;}T.left=rem;T.endAt=num(s.endAt);T.mode="running";hl(dur);startTimer();return;}T.mode=mode==="paused"?"paused":"idle";T.left=left;T.running=false;T.endAt=0;hl(dur);if(T.mode==="paused")tlabel.textContent="In pausa";paint();}catch(e){}}
+function restoreTimer(){try{const s=DB.get("coachTimer",null);if(!s||typeof s!=="object")return;const dur=num(s.dur)>0?num(s.dur):90;T.dur=dur;let left=s.left==null?dur:num(s.left);if(!(left>=0))left=dur;left=Math.min(left,86400);const mode=s.mode||(s.running?"running":"idle");if(mode==="finished"){T.mode="finished";T.left=0;T.running=false;T.endAt=0;clock.classList.add("done");dock.classList.add("ring");tlabel.textContent="✅ Recupero finito!";toggleBtn.textContent="Start";toggleBtn.classList.remove("pause");hl(dur);paint();return;}if(mode==="running"&&num(s.endAt)>0){const rem=Math.round((num(s.endAt)-Date.now())/1e3);if(rem<=0){T.mode="finished";T.left=0;T.running=false;T.endAt=num(s.endAt);clock.classList.add("done");dock.classList.add("ring");tlabel.textContent="✅ Recupero finito!";toggleBtn.textContent="Start";toggleBtn.classList.remove("pause");hl(dur);paint();saveTimer();pushCancel();return;}T.left=rem;T.endAt=num(s.endAt);T.mode="running";hl(dur);startTimer();return;}T.mode=mode==="paused"?"paused":"idle";T.left=left;T.running=false;T.endAt=0;hl(dur);if(T.mode==="paused")tlabel.textContent="In pausa";paint();pushCancel();}catch(e){}}
 function startRest(s){unlockAudio();setDur(s);T.left=s;startTimer();}
 window.startRest=startRest;
-function startTimer(){if(T.running)return;clock.classList.remove("done");dock.classList.remove("ring");T.running=true;toggleBtn.textContent="Pausa";toggleBtn.classList.add("pause");tlabel.textContent="Recupero in corso";T.endAt=Date.now()+T.left*1e3;T.mode="running";saveTimer();wakeOn();T._lt=null;T.tick=setInterval(()=>{T.left=Math.round((T.endAt-Date.now())/1e3);if(T.left<=0){T.left=0;paint();finish();}else{if(T.left<=3&&T.left!==T._lt){T._lt=T.left;tickSound();}paint();}},200);paint();}
-function pauseTimer(){if(T.running&&T.endAt)T.left=Math.max(0,Math.round((T.endAt-Date.now())/1e3));T.running=false;clearInterval(T.tick);toggleBtn.textContent="Start";toggleBtn.classList.remove("pause");tlabel.textContent="In pausa";wakeOff();T.mode="paused";saveTimer();}
-function finish(){clearInterval(T.tick);T.running=false;T.mode="finished";saveTimer();toggleBtn.textContent="Start";toggleBtn.classList.remove("pause");clock.classList.add("done");dock.classList.add("ring");tlabel.textContent="✅ Recupero finito!";playAlarm();wakeOff();setTimeout(()=>{if(T.running)return;T.left=T.dur;T.mode="idle";paint();clock.classList.remove("done");tlabel.textContent="Recupero";saveTimer();},4500);}
+function startTimer(){if(T.running)return;clock.classList.remove("done");dock.classList.remove("ring");T.running=true;toggleBtn.textContent="Pausa";toggleBtn.classList.add("pause");tlabel.textContent="Recupero in corso";T.endAt=Date.now()+T.left*1e3;T.mode="running";saveTimer();wakeOn();T._lt=null;T._pushCanc=false;pushSync();T.tick=setInterval(()=>{T.left=Math.round((T.endAt-Date.now())/1e3);if(T.left<=0){T.left=0;paint();finish();}else{if(T.left<=3&&T.left!==T._lt){T._lt=T.left;tickSound();}if(T.left<=2&&!T._pushCanc&&!document.hidden){T._pushCanc=true;pushCancel();}paint();}},200);paint();}
+function pauseTimer(){if(T.running&&T.endAt)T.left=Math.max(0,Math.round((T.endAt-Date.now())/1e3));T.running=false;clearInterval(T.tick);toggleBtn.textContent="Start";toggleBtn.classList.remove("pause");tlabel.textContent="In pausa";wakeOff();T.mode="paused";saveTimer();pushCancel();}
+function finish(){if(!document.hidden)pushCancel();clearInterval(T.tick);T.running=false;T.mode="finished";saveTimer();toggleBtn.textContent="Start";toggleBtn.classList.remove("pause");clock.classList.add("done");dock.classList.add("ring");tlabel.textContent="✅ Recupero finito!";playAlarm();wakeOff();setTimeout(()=>{if(T.running)return;T.left=T.dur;T.mode="idle";paint();clock.classList.remove("done");tlabel.textContent="Recupero";saveTimer();},4500);}
 toggleBtn.onclick=()=>{unlockAudio();T.running?pauseTimer():(T.left<=0&&(T.left=T.dur),startTimer());};
-document.getElementById("minus").onclick=()=>{T.left=Math.max(5,T.left-15);if(T.running)T.endAt=Date.now()+T.left*1e3;paint();saveTimer();};
-document.getElementById("plus").onclick=()=>{T.left+=15;if(T.running)T.endAt=Date.now()+T.left*1e3;paint();saveTimer();};
+document.getElementById("minus").onclick=()=>{T.left=Math.max(5,T.left-15);if(T.running){T.endAt=Date.now()+T.left*1e3;T._pushCanc=false;pushSync();}paint();saveTimer();};
+document.getElementById("plus").onclick=()=>{T.left+=15;if(T.running){T.endAt=Date.now()+T.left*1e3;T._pushCanc=false;pushSync();}paint();saveTimer();};
 document.getElementById("reset").onclick=()=>{pauseTimer();T.left=T.dur;T.mode="idle";clock.classList.remove("done");dock.classList.remove("ring");tlabel.textContent="Recupero";paint();saveTimer();};
 const PRE=[45,60,75,90,120,150,180];
 (function(){const el=document.getElementById("presetsT");
@@ -619,8 +632,131 @@ PRE.forEach(s=>{const c=document.createElement("div");c.className="pchip";c.data
 function hl(s){document.querySelectorAll(".pchip").forEach(c=>c.classList.toggle("on",+c.dataset.s===s));}
 setDur(90);
 
+/* ============ PUSH (avviso a schermo bloccato) ============ */
+// URL del servizio push e chiave pubblica VAPID: finche una delle due e vuota
+// l'interruttore non compare e l'app si comporta come la v14.
+const PUSH_API="https://coach-fitness-push.roby-gaiera.workers.dev";
+const PUSH_VAPID="BAsWmjbI_ftfe_simXE_eXCmmCXfGvG70w5lkrzwZ-GXiJnY9NPDFTdX7LdQX6yJCJfqsPTAq2MLTZ_phpOdrgY";
+let pushSub=null;
+const pushRow=document.getElementById("pushRow"),pushToggle=document.getElementById("pushToggle"),pushTest=document.getElementById("pushTest"),pushStatus=document.getElementById("pushStatus");
+function pushConfigured(){return !!(PUSH_API&&PUSH_VAPID);}
+function pushOn(){return DB.get("coachPushOn",false)===true;}
+let pushMsgT=null;
+function pushSetStatus(msg,keep){clearTimeout(pushMsgT);pushStatus.textContent=msg||"";if(msg&&!keep)pushMsgT=setTimeout(()=>{pushStatus.textContent="";},9000);}
+async function pushRegister(){
+  if(document.readyState!=="complete")await new Promise(r=>addEventListener("load",r,{once:true}));
+  try{return await navigator.serviceWorker.register("sw.js");}
+  catch(e){await new Promise(r=>setTimeout(r,1000));return navigator.serviceWorker.register("sw.js");}
+}
+function pushReady(){return Promise.race([pushRegister().then(()=>navigator.serviceWorker.ready),new Promise((_,no)=>setTimeout(()=>no(new Error("sw timeout")),12000))]);}
+function urlBase64ToUint8Array(b64){
+  const pad="=".repeat((4-b64.length%4)%4);
+  const s=(b64+pad).replace(/-/g,"+").replace(/_/g,"/");
+  const bin=atob(s);const out=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+  return out;
+}
+function pushApi(path,body,force){
+  if(!pushConfigured()||!pushSub||(!force&&!pushOn()))return Promise.resolve(false);
+  const n=Math.max((parseInt(DB.get("coachPushSeq",0),10)||0)+1,Date.now());
+  DB.set("coachPushSeq",n);
+  let payload={seq:n,subscription:pushSub};
+  if(body)Object.assign(payload,body);
+  return fetch(PUSH_API+path,{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}).then(r=>r.ok).catch(()=>false);
+}
+function pushSchedule(ms){
+  if(!pushConfigured()||!pushOn())return Promise.resolve(false);
+  const delay=Math.max(0,Math.min(3600000,Math.round(ms)||0));
+  return pushApi("/schedule",{delayMs:delay});
+}
+function pushCancel(){return pushApi("/cancel",{});}
+function pushSync(){
+  if(!pushConfigured()||!pushOn()||!T.running||!T.endAt)return;
+  const rem=Math.max(0,T.endAt-Date.now());
+  // app visibile e quasi alla fine: suona l'app, niente doppio avviso
+  if(!document.hidden&&rem<=2500){T._pushCanc=true;pushCancel();}
+  else{T._pushCanc=false;pushSchedule(rem);}
+}
+document.addEventListener("visibilitychange",()=>{if(pushConfigured()&&pushOn()&&T.running)pushSync();});
+function pushRefreshUI(){
+  const on=pushOn();
+  pushToggle.setAttribute("aria-pressed",on?"true":"false");
+  pushToggle.textContent=on?"🔔 Avviso attivo":"🔔 Avviso a schermo bloccato";
+  pushTest.classList.toggle("hidden",!on);
+}
+function pushIsStandalone(){
+  try{return !!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;}catch(e){return false;}
+}
+async function pushInit(){
+  if(!pushConfigured())return;
+  pushRow.classList.remove("hidden");
+  const fit=()=>{document.body.style.paddingBottom=(dock.offsetHeight+24)+"px";};
+  fit();try{new ResizeObserver(fit).observe(dock);}catch(e){}
+  pushRefreshUI();
+  if(!("serviceWorker" in navigator)||!("PushManager" in window))return;
+  let checked=false;
+  try{
+    const reg=await pushReady();
+    pushSub=await reg.pushManager.getSubscription();checked=true;
+  }catch(e){pushSub=null;}
+  if(pushOn()&&!checked){pushSetStatus("Avviso non pronto: chiudi e riapri l'app.");}
+  else if(pushOn()&&!pushSub){DB.set("coachPushOn",false);pushRefreshUI();pushSetStatus("Iscrizione non trovata: riattiva l'interruttore.");}
+  else if(pushOn()&&T.running){pushSync();}
+}
+pushToggle.onclick=async()=>{
+  if(!pushConfigured())return;
+  if(pushOn()){
+    await pushApi("/cancel",{},true);
+    DB.set("coachPushOn",false);
+    pushRefreshUI();
+    pushSetStatus("Avviso disattivato. Il timer continua a suonare con l'app aperta.");
+    return;
+  }
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
+    pushSetStatus("Notifiche non disponibili qui. Su iPhone serve iOS 16.4 o successivo e l'app aperta dalla sua icona. Se la stai già usando, non eliminare l'icona: prima fai Diario → Esporta.",true);
+    return;
+  }
+  if(!pushIsStandalone()&&/iPhone|iPad|iPod/.test(navigator.userAgent||"")&&navigator.standalone!==true){
+    pushSetStatus("Apri l'app dall'icona sulla Home: da una scheda di Safari non posso attivare le notifiche.");
+    return;
+  }
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=="granted"){
+      pushSetStatus("Permesso negato. Per attivare l'avviso concedi le notifiche nelle impostazioni del telefono per questa app.");
+      return;
+    }
+    const reg=await pushReady();
+    if(!pushSub)pushSub=await reg.pushManager.getSubscription();
+    if(!pushSub)pushSub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(PUSH_VAPID)});
+    if(!pushSub)throw new Error("no subscription");
+    DB.set("coachPushOn",true);
+    const ok=await pushApi("/subscribe",{},true);
+    if(!ok){
+      DB.set("coachPushOn",false);
+      pushRefreshUI();
+      pushSetStatus("Non sono riuscito ad attivare l'avviso. Controlla la connessione (sei senza rete?) e riprova.");
+      return;
+    }
+    pushRefreshUI();
+    pushSetStatus("Attivo: a fine recupero ti avviso anche a schermo bloccato. La musica continua.");
+    if(T.running)pushSync();
+  }catch(e){
+    try{DB.set("coachPushOn",false);}catch(e2){}
+    pushRefreshUI();
+    pushSetStatus("Non sono riuscito ad attivare l'avviso. Riprova tra un attimo; se non va, prova ad aprire l'app dall'icona sulla Home.");
+  }
+};
+pushTest.onclick=async()=>{
+  if(!pushOn())return;
+  if(T.running){pushSetStatus("Il recupero è in corso: fermalo prima di fare la prova.");return;}
+  pushSetStatus("Un attimo…");
+  const ok=await pushSchedule(10000);
+  pushSetStatus(ok?"Blocca lo schermo: l'avviso arriva tra 10 secondi.":"Prova non riuscita: controlla la connessione e riprova.");
+};
+
 /* ============ INIT ============ */
-refreshChips();restoreWorkout();renderWO();restoreTimer();
+refreshChips();restoreWorkout();renderWO();restoreTimer();pushInit();
 </script>
 </body>
 </html>
