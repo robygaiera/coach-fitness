@@ -1,9 +1,9 @@
 # Coach · Fitness
 
-Web app leggera (singolo file HTML, offline) che genera allenamenti su misura in base a obiettivo, tempo, luogo e attrezzatura — con diario/progressione e timer.
+Web app leggera (singolo file HTML, offline) che genera allenamenti su misura in base a obiettivo, tempo, luogo e attrezzatura — con diario/progressione e timer. Da versione 14 c'è **una sola app** per entrambe le persone: ognuna la usa sul proprio telefono.
 
-- **index.html** — pagina d'ingresso
-- **app.html** — profilo principale
-- **app-lei.html** — profilo donna (dati separati)
+- **index.html** — pagina d'ingresso: reindirizza subito ad `app.html` (con un collegamento di riserva se JavaScript è spento).
+- **app.html** — l'app unica: allenamento, diario e timer. I dati restano sul dispositivo (localStorage, chiavi senza prefisso).
+- **app-lei.html** — non è più un'app: è la pagina di passaggio per chi aveva l'icona della vecchia app separata sul telefono. Alla prima apertura copia i dati salvati con prefisso `F_` nelle chiavi normali (diario, record, peso, impostazioni, seduta in corso e timer, così come sono, senza modificarli), verifica che la copia sia riuscita e poi apre `app.html`. Le vecchie chiavi `F_` non vengono mai cancellate e restano come copia di sicurezza. Se ci sono già dati veri nell'app aggiornata, la pagina chiede quale copia tenere e salva quella sostituita con prefisso `bak14_`. Se una scrittura non riesce (per esempio spazio pieno), ripristina i dati com'erano e mostra un pulsante **Riprova**. Alle aperture successive va dritta ad `app.html`. `app.html` da sola non avvia mai questa migrazione.
 
 I dati (diario, peso) restano sul dispositivo (localStorage). Da *Diario → Esporta* si salva un backup su file.
