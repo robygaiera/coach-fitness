@@ -151,7 +151,7 @@
   details.acc .bd{padding:0 16px 15px;font-size:14px;color:#c6cebe;line-height:1.6}
   details.acc .bd b{color:var(--txt)}
   .sess{border-bottom:1px solid var(--line);padding:11px 0;font-size:14px;line-height:1.45}
-  .sess:last-child{border-bottom:0}.sess .d{color:#bac3b1;font-size:12.5px}
+  button.sess{display:block;width:100%;min-height:44px;background:none;border-width:0 0 1px;border-radius:0;color:var(--txt);font-family:inherit;text-align:left;cursor:pointer}.sess:last-child{border-bottom:0}.sess .d{display:block;color:#bac3b1;font-size:12.5px}
   .presetbtns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
   .preset{display:flex;align-items:center;justify-content:center;min-height:46px;padding:10px 12px;border-radius:24px;background:#090a0c;border:1px solid var(--line);color:var(--txt);font-weight:600;font-size:14px;cursor:pointer;text-align:center}
   table.k{width:100%;border-collapse:collapse;font-size:14px}
@@ -229,7 +229,7 @@
 (function(){var PASS="Azzurr02k26!";var g=document.getElementById("authGate");if(localStorage.getItem("coachOK")==="1"){g.remove();return;}var H=document.documentElement,V=window.visualViewport,still=function(){window.scrollTo(0,0);var b=document.getElementById("authBtn"),l=g.firstElementChild,up=V?b.offsetTop+b.offsetHeight+12-V.height:0;g.style.setProperty("--up",Math.max(0,Math.min(up,l.offsetTop-12))+"px");};H.classList.add("locked");if(V){V.addEventListener("resize",still);V.addEventListener("scroll",still);}function open(){document.getElementById("authPw").blur();if(V){V.removeEventListener("resize",still);V.removeEventListener("scroll",still);}H.classList.remove("locked");g.remove();window.scrollTo(0,0);}function t(){if(document.getElementById("authPw").value===PASS){localStorage.setItem("coachOK","1");open();}else{document.getElementById("authErr").textContent="Password errata";}}document.getElementById("authBtn").onclick=t;document.getElementById("authPw").addEventListener("keydown",function(e){if(e.key==="Enter")t();});})();
 </script>
 <div class="statusfade"></div>
-<header><div class="brand"><div class="round"><svg class="ic" aria-hidden="true"><use href="#i-weight"/></svg></div><h1 class="logo" aria-label="GRAFIT.">GRA<span>FIT.</span></h1><span class="ver">v0.299</span></div></header>
+<header><div class="brand"><div class="round"><svg class="ic" aria-hidden="true"><use href="#i-weight"/></svg></div><h1 class="logo" aria-label="GRAFIT.">GRA<span>FIT.</span></h1><span class="ver">v0.300</span></div></header>
 
 <!-- ALLENA -->
 <section id="allena" class="on">
@@ -289,7 +289,10 @@
 
 <script>
 /* ============ STORAGE ============ */
-const DB={get:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DB={get:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){saveFail();return false}}};
+// Un avviso solo per ogni apertura: non deve tornare a ogni tasto
+let failSaid=false;
+function saveFail(){if(failSaid)return;failSaid=true;setTimeout(()=>sheet("Il telefono non sta salvando",c=>{c.innerHTML="<p>Forse lo spazio è finito, oppure stai usando una scheda privata. <b>Non chiudere l'app</b>: quello che scrivi adesso potrebbe andare perso.</p><p>Libera un po' di spazio, poi esporta una copia da Diario.</p>";},"Ho capito"),300);}
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const num=x=>{const n=parseFloat(String(x).replace(",","."));return isNaN(n)?0:n};
 
@@ -537,7 +540,49 @@ const ECUE={
 "Stacco rumeno manubri": "Manubri vicini alle cosce, fermati quando i femorali tirano. Errore: piegare le ginocchia come in uno squat.",
 "Hip thrust bilanciere": "Scapole sulla panca, tibie verticali in alto, stringi i glutei. Errore: finire inarcando la schiena.",
 "Leg curl seduto": "Ginocchio in linea col perno, risali piano. Errore: lasciar tornare il peso di colpo.",
-"Calf in piedi macchina": "Pausa in basso con il tallone giù, poi sali sulla punta. Errore: rimbalzi corti."
+"Calf in piedi macchina": "Pausa in basso con il tallone giù, poi sali sulla punta. Errore: rimbalzi corti.",
+"Dead bug": "Schiena bassa appoggiata a terra, allunga braccio e gamba opposti espirando. Errore: staccare la schiena per andare più lontano.",
+"Squat a corpo libero": "Piedi larghi come le spalle, scendi tra le anche con tutto il piede a terra. Errore: ginocchia che cadono verso l'interno.",
+"Affondi a corpo libero": "Passo lungo, busto fermo, scendi in verticale e risali spingendo col piede davanti. Errore: passo corto che ti sbilancia in avanti.",
+"Ponte glutei a terra": "Talloni vicino ai glutei, sali finché spalle, anche e ginocchia sono in linea. Errore: salire inarcando la schiena.",
+"Calf in piedi manubri": "In piedi con i manubri ai fianchi, sali sulla punta e fermati un secondo. Errore: piegare le ginocchia per aiutarsi.",
+"Crunch inverso": "Sdraiati sulla schiena, porta le ginocchia al petto e stacca piano il bacino. Errore: lanciare le gambe.",
+"Calf su una gamba": "Tieniti a un appoggio, sali dritto sulla punta e scendi piano. Errore: tirarsi su con le braccia.",
+"Squat con elastico": "Elastico sotto i piedi e mani alle spalle, scendi tenendolo in tensione. Errore: busto che cade in avanti in risalita.",
+"Chest press con elastici": "Elastico fissato dietro di te all'altezza del petto, un passo avanti e spingi. Errore: lasciarsi tirare indietro le spalle.",
+"Rematore con elastici": "Elastico teso già in partenza, tira i gomiti indietro vicino al busto. Errore: tirare con la schiena.",
+"Lat pulldown con elastici": "Elastico fissato in alto, porta i gomiti giù verso i fianchi. Errore: dondolare col busto.",
+"Ponte glutei a una gamba": "Un piede a terra, spingi col tallone e tieni il bacino dritto. Errore: lasciar cadere il lato della gamba sollevata.",
+"Pike push-up": "Bacino in alto, porta la testa verso terra davanti alle mani. Errore: abbassare il bacino e farlo diventare un piegamento.",
+"Stacco rumeno con elastico": "Elastico sotto i piedi, porta indietro le anche a schiena ferma e risali. Errore: piegare le ginocchia come in uno squat.",
+"Lento con elastici": "Elastico sotto i piedi, parti dalle spalle e spingi sopra la testa. Errore: inarcare la schiena per finire.",
+"Estensione sopra la testa manubrio": "Gomiti verso l'alto, scendi dietro la testa e distendi le braccia. Errore: allargare i gomiti.",
+"Alzate posteriori (rear delt)": "Busto inclinato e fermo, apri le braccia di lato a gomiti morbidi. Errore: tirare con la schiena usando troppo peso.",
+"Plank": "Gomiti sotto le spalle, addome e glutei attivi, corpo in linea. Errore: bacino che cade o sale troppo.",
+"Shoulder press macchina": "Regola il sedile: maniglie all'altezza delle spalle, schiena appoggiata. Errore: staccarsi dallo schienale per spingere.",
+"Crunch ai cavi": "In ginocchio, corda ai lati della testa, porta le costole verso il bacino. Errore: sedersi sui talloni e tirare con le braccia.",
+"Hack squat": "Schiena e bacino appoggiati, scendi controllando con tutto il piede sulla pedana. Errore: talloni che si alzano.",
+"Pushdown alla lat machine": "Gomiti fermi ai fianchi, distendi del tutto e risali piano. Errore: piegarsi sulla barra per spingere col corpo.",
+"Hip thrust macchina": "Cuscino sulle anche, piedi piatti, sali e stringi i glutei. Errore: finire inarcando la schiena.",
+"Calf seduto macchina": "Cuscino sopra le ginocchia, scendi col tallone, pausa e sali. Errore: rimbalzare in basso.",
+"Pallof press ai cavi": "Di fianco al cavo, mani al petto, distendi le braccia senza girarti. Errore: ruotare il busto verso il cavo.",
+"Stacco rumeno a una gamba": "Ginocchio poco piegato, porta indietro l'anca e l'altra gamba insieme. Errore: aprire il bacino di lato.",
+"Pushdown con elastici": "Elastico fissato in alto, gomiti fermi ai fianchi, distendi del tutto. Errore: muovere i gomiti avanti e indietro.",
+"Affondi con elastico": "Elastico sotto il piede davanti, scendi in verticale e risali spingendo. Errore: spingere col piede dietro.",
+"Leg curl con elastico": "Elastico alla caviglia, piega il ginocchio e torna piano. Errore: alzare il bacino per aiutarsi.",
+"Alzate laterali ai cavi": "Cavo basso, alza il gomito di lato fino all'altezza della spalla. Errore: inclinare il busto per dare slancio.",
+"Curl ai cavi": "Gomiti fermi ai fianchi, sali e poi scendi fino in fondo piano. Errore: portare i gomiti in avanti.",
+"Reverse pec deck": "Petto contro lo schienale, apri le braccia all'altezza delle spalle. Errore: alzare le spalle verso le orecchie.",
+"Skull crusher manubri": "Sdraiati, braccia verso l'alto, piega solo i gomiti ai lati della testa. Errore: muovere le spalle per aiutarsi.",
+"Hip thrust manubrio": "Scapole sulla panca, manubrio sulle anche, sali e stringi i glutei. Errore: finire inarcando la schiena.",
+"Alzate laterali con elastici": "Elastico sotto i piedi, alza i gomiti di lato fino alle spalle. Errore: slancio col busto.",
+"Curl con elastici": "Elastico sotto i piedi, gomiti fermi ai fianchi, scendi piano. Errore: lasciar tornare l'elastico di colpo.",
+"Calf a corpo libero": "Sali sulla punta, fermati un secondo e scendi piano. Errore: rimbalzi corti.",
+"Curl a martello": "Palmi uno verso l'altro, gomiti fermi ai fianchi. Errore: oscillare col busto.",
+"Croci ai manubri": "Gomiti poco piegati e fissi, apri finché senti tirare il petto. Errore: scendere troppo con un peso alto.",
+"Curl su panca inclinata": "Schiena appoggiata, braccia che pendono dietro il busto, sali senza muovere i gomiti. Errore: staccare le spalle dalla panca.",
+"Croci con elastici": "Elastico fissato dietro di te, gomiti fissi, chiudi come in un abbraccio. Errore: trasformarle in una spinta.",
+"Pull-apart con elastici": "Braccia tese davanti, apri l'elastico fino al petto. Errore: alzare le spalle verso le orecchie."
 };
 const OBJ={massa:{label:"Massa"},ricomposizione:{label:"Ricomp."},definizione:{label:"Definizione"},forza:{label:"Forza"}};
 const FOCUS=Object.fromEntries(["Full body","Upper (busto)","Lower (gambe)","Push (spinta)","Pull (tirata)","Dorso","Petto","Spalle","Gambe","Braccia","Core"].map(k=>[k,1]));
@@ -1715,14 +1760,22 @@ window.bump=(i,si,f,d)=>{
 function paintDrop(i){const d=document.querySelector('#out .ex[data-i="'+i+'"] .drop');if(d)d.innerHTML=dropHtml(i);}
 window.toggleStep=b=>{const v=b.nextElementSibling.classList.toggle("on");b.setAttribute("aria-expanded",v?"true":"false");};
 window.setStep=(i,s)=>{const it=state.workout[i];prefs.steps[it.ex.n]=s;savePrefs();refill(it);saveWorkout();renderWO();toast("Salvato: sali di "+kg(s)+" kg");};
+// Kg molto sopra l'ultima volta: di solito è uno zero di troppo
+function lastKg(n){const P=getProg(),c=Object.keys(P).filter(q=>q.split("|")[0]===n).map(q=>P[q]).sort((a,b)=>a.d<b.d?1:-1)[0];return Math.max(c?workW(c.sets)||0:0,num((DB.get("coachEx",{})[n]||{}).w));}
+function kgOdd(it,l){
+  const k=kind(it.ex),w=num(l.w);if(it.fin||(k!=="load"&&k!=="ballast")||!(w>0)||it.okW>=w)return null;const r=lastKg(it.ex.n);
+  return(r>0?w>r*1.3&&w-r>=5&&w>num(sugOf(it).w):w>=(k==="load"?250:80))?{w,r}:null;
+}
+function askKg(it,q){if(!confirm(it.ex.n+": hai scritto "+kg(q.w)+" kg"+(q.r>0?", l'ultima volta erano "+kg(q.r):"")+". È giusto?"))return false;it.okW=q.w;return true;}
 window.toggleDone=(i,si,btn)=>{
-  const it=state.workout[i],l=it.log[si];l.done=!l.done;btn.classList.toggle("on",l.done);btn.setAttribute("aria-pressed",l.done?"true":"false");
+  const it=state.workout[i],l=it.log[si];if(!l.done){const q=kgOdd(it,l);if(q&&!askKg(it,q)){const r=rowEl(i,si),e=r&&r.querySelector('input[data-f="w"]');if(e){e.focus();e.select();}return;}}l.done=!l.done;btn.classList.toggle("on",l.done);btn.setAttribute("aria-pressed",l.done?"true":"false");
   if(l.done&&!it.fin){if(String(l.r).trim()==="")putVal(i,si,"r",String(isSec(it)?it.goal||20:rng(it.reps)[1]||""));if(kind(it.ex)==="load"&&!(num(l.w)>0))toast("Scrivi anche i kg: servono la prossima volta");}
   if(l.done)mark();const a=activeSet(it);setAct(i,a);paintDrop(i);rirAsk=l.done&&a<0?i:-1;paintRir();paintOpen();saveWorkout();paintProg();const cb=document.querySelector("#out .cbox");if(it.fin&&cb)cb.outerHTML=cardioBox();if(!l.done)return;if(state.workout.every(x=>activeSet(x)<0)){if(it.st&&!num(l.r))putVal(i,si,"r",String(it.cm));stopTimer();}else if(!it.st)startRest(it.rest);else{if(!num(l.r))putVal(i,si,"r",String(it.cm));if(T.running)pauseTimer();}
   if(a<0)nextEx(i);
 };
 
 function saveSession(){
+  for(const it of state.workout){const q=it.log.filter(l=>l.done).map(l=>kgOdd(it,l)).filter(Boolean).sort((a,b)=>b.w-a.w)[0];if(q&&!askKg(it,q)){openIt=it;openOn=true;paintOpen();const e=document.querySelector('#out .ex[data-i="'+state.workout.indexOf(it)+'"]');if(e)e.scrollIntoView({block:"start"});return;}}
   const rec=DB.get("coachEx",{}),log=DB.get("coachLog",[]),P=getProg();
   const wp=wpar();const s={d:today(),focus:wp.focus,obj:wp.obj,place:wp.place,items:[]};if(wp.v)s.v=wp.v;if(wp.wk)s.week=wp.wk;if(wp.free)s.free=true;if(wp.time>=90)s.t=wp.time;if(!wp.free)realTime(s);let anyDone=false;const F0=freshLoad();
   state.workout.forEach(it=>{
@@ -1735,6 +1788,7 @@ function saveSession(){
     if(ws.length){const top=ws.reduce((a,b)=>b.w>=a.w?b:a);const hi=rng(it.reps)[1];const prev=rec[it.ex.n]||{};rec[it.ex.n]={w:top.w,r:top.r,date:s.d,ready:hi?ws.every(x=>x.r>=hi):false,best:Math.max(top.w,prev.best||0)};}
   });
   if(!anyDone){toast("Spunta almeno una serie ✓");return;}
+  if(!DB.set("coachLog",log.concat([s]))){sheet("Seduta non salvata",c=>{c.innerHTML="<p>Il telefono non ha spazio per salvarla. La seduta resta aperta qui: libera un po' di spazio e premi di nuovo <b>Salva</b>, senza chiudere l'app.</p>";},"Ho capito");return;}DB.set("coachLog",log); // prova di scrittura: i contatori cambiano solo se riesce
   s.items.forEach(x=>applyItem(P,s,x));
   { // sedute di rientro fatte: contano solo con almeno una serie
     const did=s.items.filter(x=>x.rt&&x.sets.some(l=>l.done)&&!prefs.off.includes(x.name)),Z={};let nw=false;
@@ -1744,7 +1798,7 @@ function saveSession(){
   }
   if(!s.items.some(x=>!x.fin&&x.sets.some(l=>l.done)))s.co=true; // solo cardio: non conta come seduta di pesi
   if(s.free&&!s.co){const D=s.items.filter(x=>!x.fin).map(x=>x.sets.filter(l=>l.done).length);if(D.filter(n=>n>=2).length<3||D.reduce((a,b)=>a+b,0)<(wp.wk===4?6:8))s.small=true;} // troppo breve per contare nella settimana
-  if(s.v!=="L"&&!s.co&&!s.small)countSession();log.push(s);DB.set("coachLog",log);DB.set("coachEx",rec);DB.set("coachProg",P);state.workout=[];state.wparams=null;clearSavedWorkout();renderWO();toast("Seduta salvata ");renderDiario();if(s.small)sheet("Seduta salvata",c=>{c.innerHTML="<p>È breve: vale per carichi e serie, ma non come seduta della settimana.</p>";},"Ho capito");
+  if(s.v!=="L"&&!s.co&&!s.small)countSession();log.push(s);DB.set("coachLog",log);DB.set("coachEx",rec);DB.set("coachProg",P);state.workout=[];state.wparams=null;clearSavedWorkout();renderWO();toast("Seduta salvata ");renderDiario();if(s.small)sheet("Seduta salvata",c=>{c.innerHTML="<p>È breve: vale per carichi e serie, ma non come seduta della settimana.</p>";},"Ho capito");else if(backDue())backAsk();
 }
 
 /* ============ PROFILO E AVVISI ============ */
@@ -1839,8 +1893,14 @@ document.getElementById("build").onclick=()=>{if(state.workout.length&&!confirm(
 /* ============ DIARIO ============ */
 function spark(vals){if(vals.length<2)return"";const w=200,h=40,mn=Math.min(...vals),mx=Math.max(...vals),rng=mx-mn||1;const pts=vals.map((v,i)=>(i/(vals.length-1)*w).toFixed(1)+","+(h-((v-mn)/rng)*(h-6)-3).toFixed(1)).join(" ");return'<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="40" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="#b2f035" stroke-width="2"/></svg>';}
 const DATA_KEYS=["coachState","coachLog","coachEx","coachBW","coachWater","coachProtein","coachProfile","coachPrefs","coachCycle","coachProg"];
-function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:"0.299",data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="grafit-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast("Backup esportato");}
-function importData(file){const r=new FileReader();r.onload=function(){try{const j=JSON.parse(r.result);const d=(j&&j.data)?j.data:j;if(d.coachLog!=null)if(d.coachProg==null||d.coachCycle==null)["coachProg","coachCycle"].forEach(function(key){localStorage.removeItem(key);});DATA_KEYS.forEach(function(key){if(d[key]!=null)DB.set(key,d[key]);});toast("Diario importato");setTimeout(function(){location.reload();},700);}catch(e){toast("File non valido");}};r.readAsText(file);}
+function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:"0.300",data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="grafit-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);DB.set("coachBackup",today());toast("Backup esportato");if(document.getElementById("diario").classList.contains("on"))renderDiario();}
+function importData(file){const r=new FileReader();r.onload=function(){try{const j=JSON.parse(r.result);const d=(j&&j.data)?j.data:j;if(d.coachLog!=null)if(d.coachProg==null||d.coachCycle==null)["coachProg","coachCycle"].forEach(function(key){localStorage.removeItem(key);});DATA_KEYS.forEach(function(key){if(d[key]!=null)DB.set(key,d[key]);});DB.set("coachBackup",today());toast("Diario importato");setTimeout(function(){location.reload();},700);}catch(e){toast("File non valido");}};r.readAsText(file);}
+// Il diario sta solo sul telefono: ogni 4 settimane, a fine ciclo, propone una copia
+function backAge(){const L=DB.get("coachLog",[]);if(!L.length)return 0;const f=L.map(x=>x.d).sort()[0],b=DB.get("coachBackup",null);return daysSince(b&&b>f?b:f);}
+function backDue(){const a=DB.get("coachBackupAsk",null),n=backAge();return !(a&&daysSince(a)<7)&&(n>=28||(n>=21&&weekNow().end));}
+function backAsk(){DB.set("coachBackupAsk",today());const b=sheet("Salva una copia del diario",c=>{c.innerHTML="<p>Sedute, carichi e record stanno solo su questo telefono. Con una copia li ritrovi anche se lo cambi o si rompe.</p><p>Tieni il file fuori dal telefono, per esempio in iCloud Drive o in una mail a te.</p>";},"Esporta la copia",exportData);sheetBtn(b,"Più tardi",()=>b.remove());return b;}
+function sheetBtn(b,t,cb){const x=document.createElement("button");x.type="button";x.className="btn opt";x.textContent=t;x.onclick=cb;b.querySelector(".sheetbox").appendChild(x);return x;}
+const dIt=d=>new Date(d+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"});
 window.exportData=exportData;window.importData=importData;
 function renderDiario(){
   const el=document.getElementById("diarioBody"),log=DB.get("coachLog",[]),bw=DB.get("coachBW",[]),rec=DB.get("coachEx",{});
@@ -1849,7 +1909,7 @@ function renderDiario(){
   let h='<div class="card"><h3>Ultimi 7 giorni</h3>'+gauge(week,needOf(prefs.days),week,(week===1?"seduta":"sedute")+" · piano da "+capDays(prefs.days))+'<div class="stat2"><div><div class="v">'+log.length+'</div><div class="l">'+(log.length===1?"seduta totale":"sedute totali")+'</div></div><div><div class="v">'+(cur!=null?kg(cur)+" kg":"—")+'</div><div class="l">peso</div></div></div></div>';
   h+=volHtml()+cardioHtml()+timeHtml();
   // peso
-  h+='<div class="card"><h3>Backup diario (file)</h3><div style="display:flex;gap:8px"><button class="btn teal" style="flex:1" onclick="exportData()">Esporta</button><button class="btn ghost" style="flex:1" onclick="impFile.click()">Importa</button></div><input type="file" id="impFile" accept="application/json,.json" style="display:none" onchange="if(this.files[0])importData(this.files[0])"><div class="mini" style="margin-top:8px">Salva il diario in un file (peso, sedute, record) da ricaricare su un altro telefono o dopo aver pulito i dati.</div></div>';
+  h+='<div class="card"><h3>Backup diario (file)</h3><div style="display:flex;gap:8px"><button class="btn teal" style="flex:1" onclick="exportData()">Esporta</button><button class="btn ghost" style="flex:1" onclick="impFile.click()">Importa</button></div><input type="file" id="impFile" accept="application/json,.json" style="display:none" onchange="if(this.files[0])importData(this.files[0])"><div class="mini" style="margin-top:8px">Salva il diario in un file (peso, sedute, record) da ricaricare su un altro telefono o dopo aver pulito i dati.<br><b style="color:var(--txt)">'+(DB.get("coachBackup",null)?"Ultima copia: "+dIt(DB.get("coachBackup")):"Nessuna copia fatta finora")+'</b>'+(log.length&&backAge()>=28?". È ora di farne una nuova.":"")+'</div></div>';
   h+='<div class="card"><h3>Peso corporeo</h3>';
   if(bw.length){h+=spark(bw.slice(-14).map(x=>x.kg));h+='<div class="mini" style="margin-top:6px">Attuale <b style="color:var(--txt)">'+kg(cur)+' kg</b>'+(delta!=null?' · variazione '+(delta>0?"+":"")+delta.toFixed(1).replace('.',',')+' kg':'')+'</div>';}
   h+='<div class="track" style="margin-top:10px"><input class="inp" id="bwIn" inputmode="decimal" placeholder="Peso di oggi (kg)" style="flex:1"><button class="preset" style="flex:0 0 auto;width:auto;padding:11px 16px" onclick="addBW()">Salva</button></div></div>';
@@ -1862,10 +1922,62 @@ function renderDiario(){
   // storico
   h+='<div class="card"><h3>Sedute recenti</h3>';
   if(!log.length)h+='<div class="mini">Nessuna seduta salvata.</div>';
-  else{[...log].reverse().slice(0,10).forEach((s,idx)=>{const W3=s.items.map(it=>{if(it.fin&&it.cm)return null;const ws=it.sets.filter(x=>x.done&&x.w>0);if(ws.length){const t=ws.reduce((a,b)=>b.w>=a.w?b:a);const x=byName[it.name];return it.name+(x&&x.e.includes("elastici")?" livello ":" ")+kg(t.w)+"×"+t.r;}const ds=it.sets.filter(x=>x.done);if(!ds.length)return null;const tr=ds.reduce((a,b)=>b.r>=a.r?b:a);return tr.r>0?it.name+" "+tr.r+(it.fin||it.range==="20-45"?" sec":" reps"):it.name;}).filter(Boolean).slice(0,3),top=W3.concat(s.items.filter(x=>x.cm&&doneCardio(x)).map(x=>x.name+" "+x.cm+" min")).join(" · ");h+='<div class="sess"><div class="d">'+s.d+' · '+s.focus+' · '+(OBJ[s.obj]?OBJ[s.obj].label:s.obj)+(s.small?' · breve':'')+'</div>'+(top||'<span class="mini">nessuna serie completata</span>')+'</div>';});
+  else{h+='<div class="mini">Tocca una seduta per correggerla o eliminarla.</div>';[...log].reverse().slice(0,sessN).forEach((s,idx)=>{const W3=s.items.map(it=>{if(it.fin&&it.cm)return null;const ws=it.sets.filter(x=>x.done&&x.w>0);if(ws.length){const t=ws.reduce((a,b)=>b.w>=a.w?b:a);const x=byName[it.name];return it.name+(x&&x.e.includes("elastici")?" livello ":" ")+kg(t.w)+"×"+t.r;}const ds=it.sets.filter(x=>x.done);if(!ds.length)return null;const tr=ds.reduce((a,b)=>b.r>=a.r?b:a);return tr.r>0?it.name+" "+tr.r+(it.fin||it.range==="20-45"?" sec":" reps"):it.name;}).filter(Boolean).slice(0,3),top=W3.concat(s.items.filter(x=>x.cm&&doneCardio(x)).map(x=>x.name+" "+x.cm+" min")).join(" · ");h+='<button type="button" class="sess" onclick="sessEdit('+(log.length-1-idx)+')"><span class="d">'+dIt(s.d)+' · '+s.focus+' · '+(OBJ[s.obj]?OBJ[s.obj].label:s.obj)+(s.small?' · breve':'')+'</span>'+(top||'<span class="mini">nessuna serie completata</span>')+'</button>';});
+    if(log.length>sessN)h+='<div style="margin-top:10px"><button class="preset" style="width:100%" onclick="sessN+=20;renderDiario()">Mostra altre sedute</button></div>';
     h+='<div style="margin-top:10px"><button class="preset" style="width:100%" onclick="clearLog()">Svuota diario</button></div>';}
   h+='</div>';
   el.innerHTML=h;
+}
+// Correzione di una seduta già salvata: progressi, record e settimana si rifanno dal diario
+const counts=s=>s.v!=="L"&&!s.co&&!s.small;
+function recOf(log,n){let last=null,max=0;log.forEach(s=>(s.items||[]).forEach(x=>{const e=byName[n];if(x.name!==n||(e&&e.e.includes("elastici")))return;const ws=(x.sets||[]).filter(q=>q.done&&q.w>0);if(!ws.length)return;const t=ws.reduce((a,b)=>b.w>=a.w?b:a),hi=x.range?rng(x.range)[1]:0;max=Math.max(max,t.w);if(!last||s.d>=last.date)last={w:t.w,r:t.r,date:s.d,ready:hi?ws.every(q=>q.r>=hi):false};}));return{last,max};}
+function sessWeek(s,was,now,log){
+  const c=getCycle();if(was===now||!c.ws||s.d<c.ws||(s.week&&s.week!==(c.w||1)))return;
+  const n=Math.max(0,(c.wn||0)+(now?1:-1)),same=!c.w0||c.w0===c.ws;
+  if(!n){putWeek({wn:0,ws:null,w0:same?null:c.w0});if(c.w===4)putWeek({dl:null});return;}
+  const a=log.filter(x=>counts(x)&&x.d>=c.ws).map(x=>x.d).sort()[0]||c.ws;putWeek({wn:n,ws:a,w0:same?a:c.w0});
+}
+const reSig=s=>JSON.stringify((s.items||[]).filter(x=>x.rt).map(x=>[x.name,x.sets.some(l=>l.done),!!x.rs]));
+function sessRe(s,add,log){ // passi del rientro dopo un fastidio
+  const Z={},D=(s.items||[]).filter(x=>x.rt&&x.sets.some(l=>l.done));
+  D.forEach(x=>{if(x.re){const r=prefs.re[x.name];if(!r||x.rs)return;if(add)r.k=Math.max(r.k,x.re);else if(r.k===x.re&&!log.some(o=>o!==s&&o.d>=s.d&&(o.items||[]).some(y=>y.name===x.name&&y.re===x.re&&!y.rs&&y.sets.some(l=>l.done))))r.k=x.re-1;return;}
+    Object.keys(RET).forEach(z=>{if(offZ(z)&&zAll(z,byName[x.name]))Z[z]=1;});});
+  Object.keys(Z).forEach(z=>{const c=prefs.ck[z];if(c&&c.ok&&s.d>=(c.d||""))c.c=Math.max(0,(c.c||0)+(add?1:-1));});savePrefs();
+}
+function sessPut(ix,ns){ // ns = seduta corretta, null = eliminata
+  const old=DB.get("coachLog",[]),s=old[ix];if(!s)return false;const log=old.slice();if(ns)log[ix]=ns;else log.splice(ix,1);
+  if(!DB.set("coachLog",log)){toast("Non salvato: spazio finito");return false;}
+  sessWeek(s,counts(s),!!ns&&counts(ns),log);if(!ns||reSig(s)!==reSig(ns)){sessRe(s,false,old);if(ns)sessRe(ns,true,log);}
+  const rec=DB.get("coachEx",{});new Set((s.items||[]).map(x=>x.name)).forEach(n=>{const a=recOf(old,n),b=recOf(log,n),p=rec[n];if(!a.last&&!b.last)return;const keep=p&&num(p.best)>a.max?p.best:0;if(b.last)rec[n]=Object.assign(b.last,{best:Math.max(b.max,keep)});else if(keep)rec[n]=Object.assign({},p,{w:keep});else delete rec[n];});
+  DB.set("coachEx",rec);rebuildProg();if(state.workout.length){state.workout.forEach(refill);saveWorkout();}renderWO();refreshSetup();renderDiario();return true;
+}
+let sessN=10;
+window.sessEdit=ix=>{
+  const s=DB.get("coachLog",[])[ix];if(!s)return;const ns=JSON.parse(JSON.stringify(s)),hasW=x=>{const e=byName[x.name];return e?["load","ballast","band"].includes(kind(e)):x.sets.some(l=>l.w>0);};
+  const box=sheet("Correggi la seduta",c=>{let h='<p>'+dIt(s.d)+' · '+s.focus+'. Alla fine carichi e record si aggiornano da soli.</p>';
+    ns.items.forEach((x,i)=>{const st=x.fin&&x.st;if(x.fin&&!st)return;const w=!x.fin&&hasW(x),e=byName[x.name],k=e?kind(e):"load",wl=k==="band"?"livello":k==="ballast"?"zavorra":"kg",rl=st?"min":x.range==="20-45"?"sec":"reps";
+      h+='<p class="hq"><b>'+x.name+'</b></p><div class="sets"><div class="setrow shead"><div class="si"></div>'+(w?'<span>'+wl+'</span>':'')+'<span>'+rl+'</span><i></i></div>';
+      const inp=(si,f,v,l)=>'<div class="cell"><input inputmode="'+(f==="w"?"decimal":"numeric")+'" data-i="'+i+'" data-si="'+si+'" data-f="'+f+'" aria-label="'+x.name+', '+l+', serie '+(si+1)+'" value="'+kg(num(v))+'"></div>';
+      x.sets.forEach((l,si)=>{h+='<div class="setrow"><div class="si">'+(si+1)+'</div>'+(w?inp(si,"w",l.w,wl):'')+inp(si,"r",st?x.cm:l.r,rl)+'<button type="button" class="done'+(l.done?' on':'')+'" data-i="'+i+'" data-si="'+si+'" aria-label="'+x.name+', serie '+(si+1)+' fatta" aria-pressed="'+!!l.done+'">✓</button></div>';});h+='</div>';});
+    c.innerHTML=h;
+    c.querySelectorAll("input").forEach(e=>e.oninput=()=>sessSet(ns,+e.dataset.i,+e.dataset.si,e.dataset.f,e.value));
+    c.querySelectorAll(".done").forEach(b=>b.onclick=()=>{const l=ns.items[+b.dataset.i].sets[+b.dataset.si];l.done=!l.done;b.classList.toggle("on",l.done);b.setAttribute("aria-pressed",l.done?"true":"false");});
+  },"Salva correzioni");
+  box.querySelector(".sheetbox>.btn").onclick=()=>{const m=sessFix(s,ns);if(m){alert(m);return;}if(JSON.stringify(ns)===JSON.stringify(s)){box.remove();return;}if(sessPut(ix,ns)){box.remove();toast("Seduta corretta");}};
+  sheetBtn(box,"Elimina seduta",()=>{if(confirm("Eliminare la seduta del "+dIt(s.d)+"? Carichi, record e settimana si aggiornano. Non si può annullare.")&&sessPut(ix,null)){box.remove();toast("Seduta eliminata");}});
+  sheetBtn(box,"Annulla",()=>box.remove());
+};
+function sessSet(ns,i,si,f,v){const x=ns.items[i],n=num(v);if(x.fin){x.cm=n;x.sets[si].r=n;}else x.sets[si][f]=n;}
+// Rimette in ordine i segni che dipendono da kg e ripetizioni. Torna un messaggio se non si può salvare
+function sessFix(s,ns){
+  if(!ns.items.some(x=>x.sets.some(l=>l.done)))return"Non resta nessuna serie fatta: spuntane una, oppure usa Elimina seduta.";
+  if(ns.items.some(x=>x.sets.some(l=>l.w<0||l.r<0||(l.done&&x.st&&!(x.cm>0)))))return"Controlla i numeri: non possono essere sotto zero e il cardio ha bisogno dei minuti.";
+  ns.items.forEach((x,i)=>{const o=s.items[i],D=a=>a.sets.filter(l=>l.done);
+    if(x.nc&&D(x).some(l=>!o.sets.some(q=>q.r===l.r)))delete x.nc;
+    if(x.re&&x.pl&&doneW(x)!==doneW(o)){if(doneW(x)>=.9*x.pl){delete x.rs;delete x.rf;}else if(!x.rf)x.rs=1;}});
+  delete ns.co;delete ns.small;if(!ns.items.some(x=>!x.fin&&x.sets.some(l=>l.done)))ns.co=true;
+  if(ns.free&&!ns.co){const D=ns.items.filter(x=>!x.fin).map(x=>x.sets.filter(l=>l.done).length);if(D.filter(n=>n>=2).length<3||D.reduce((a,b)=>a+b,0)<(ns.week===4?6:8))ns.small=true;}
+  if(s.co&&ns.co)ns.co=s.co;return"";
 }
 window.addBW=()=>{const v=num(document.getElementById("bwIn").value);if(!v)return;const bw=DB.get("coachBW",[]);const t=today();const ix=bw.findIndex(x=>x.d===t);if(ix>=0)bw[ix].kg=v;else bw.push({d:t,kg:v});DB.set("coachBW",bw);toast("Peso salvato ");renderDiario();};
 window.clearLog=()=>{if(confirm("Svuotare storico sedute, record, progressi dei carichi ed esercizi scelti? Il profilo resta.")){DB.set("coachLog",[]);DB.set("coachEx",{});DB.set("coachProg",{});DB.set("coachCycle",null);renderDiario();}};
@@ -1889,11 +2001,13 @@ function renderPiano(){
     ["Cosa monitorare","Peso (andamento al mattino) · girovita all'ombelico · foto nelle stesse condizioni · i carichi non devono crollare."],
   ];
   h+='<div class="card"><h3>Il metodo</h3>';info.forEach(x=>{h+='<details class="acc"><summary>'+x[0]+'</summary><div class="bd">'+x[1]+'</div></details>';});h+='</div>';
-  h+='<div class="card"><h3>Installa su iPhone</h3><div class="mini">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e funziona offline. Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.<br><br><b style="color:var(--teal)">Versione 0.299 · '+EX.length+' esercizi caricati.</b><br><span style="font-size:11px">Se qui non leggi 197 esercizi, la tua app sta usando una copia vecchia: reimporta il file.</span></div></div>';
-  el.innerHTML=h;{const F=document.getElementById("profForm");profileForm(F);chipsIn(F,"Quanto pesa il tuo bilanciere vuoto?",[10,15,20].map(x=>[x,x+" kg"]),v=>(num(prefs.bar)||20)===v,v=>{setPref("bar",v);state.workout.forEach((x,i)=>paintWarm(i));});
+  h+='<div class="card"><h3>Installa su iPhone</h3><div class="mini">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e, dopo la prima apertura con internet, funziona anche senza rete.<span id="offSt"></span> Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.<br><br><b style="color:var(--teal)">Versione 0.300 · '+EX.length+' esercizi caricati.</b><br><span style="font-size:11px">Se qui non leggi 197 esercizi, la tua app sta usando una copia vecchia: reimporta il file.</span></div></div>';
+  el.innerHTML=h;offState();{const F=document.getElementById("profForm");profileForm(F);chipsIn(F,"Quanto pesa il tuo bilanciere vuoto?",[10,15,20].map(x=>[x,x+" kg"]),v=>(num(prefs.bar)||20)===v,v=>{setPref("bar",v);state.workout.forEach((x,i)=>paintWarm(i));});
     if(prefs.off.length){const d=document.createElement("div");d.className="field";d.innerHTML='<div class="flabel">Tolti perché davano fastidio. Tocca per rimettere</div><div class="chips"></div>';prefs.off.forEach(n=>{const b=document.createElement("button");b.className="chip small";b.textContent=n;b.onclick=()=>tapBack(n);d.lastChild.appendChild(b);});F.appendChild(d);}}
   el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=plans()[+b.dataset.p];if(p)loadPreset(p[2],p[3],p[4]);});
 }
+// Dice se la copia per aprirsi senza rete è già sul telefono
+function offState(){const put=t=>{const e=document.getElementById("offSt");if(e)e.innerHTML=" <b>"+t+"</b>";};if(!("caches" in window))return;caches.match(new URL("app.html",location.href).href).then(r=>put(r?"Copia pronta su questo telefono.":"Copia non ancora pronta: chiudi e riapri l'app con internet.")).catch(()=>{});}
 function openPlan(p){loadPreset(p[2],p[3],p[4],true);}
 window.loadPreset=(focus,obj,v,ok)=>{if(!ok&&!confirmReplace())return;state.focus=focus;const f=document.getElementById("focus");f.value=focus;refreshChips();switchTab("allena");build(v,"",obj);};
 
@@ -2077,6 +2191,8 @@ pushTest.onclick=async()=>{
 
 /* ============ INIT ============ */
 refreshChips();restoreWorkout();renderWO();restoreTimer();pushInit();welcome();
+if("serviceWorker" in navigator&&/^http/.test(location.protocol))pushRegister().catch(()=>{}); // copia per aprirsi senza rete
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{});}catch(e){} // chiede al telefono di non cancellare il diario
 </script>
 </body>
 </html>
