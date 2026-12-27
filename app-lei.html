@@ -70,17 +70,11 @@
   .card h3{margin:0 0 10px;font-size:14px}
   .stat3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
   .stat3 .v{font-size:22px;font-weight:800}.stat3 .l{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
-  .mc{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;text-align:center;margin-bottom:10px}
-  .mc .b{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 4px}
-  .mc .v{font-size:17px;font-weight:800}.mc .l{font-size:9.5px;color:var(--mut);text-transform:uppercase}
-  .mc .b.p{border-top:3px solid var(--accent)}.mc .b.c{border-top:3px solid var(--navy)}.mc .b.f{border-top:3px solid var(--teal)}.mc .b.k{border-top:3px solid var(--mut)}
   .track{display:flex;align-items:center;gap:10px;margin:8px 0}
   .track .lbl{flex:0 0 92px;font-size:13px;font-weight:700}
   .track .bar{flex:1;height:12px;border-radius:8px;background:var(--navy);border:1px solid var(--line);overflow:hidden}
   .track .fill{height:100%;background:var(--teal)}
   .track .val{flex:0 0 auto;font-size:12px;color:var(--mut);min-width:66px;text-align:right}
-  .stepper{display:flex;gap:6px;align-items:center}
-  .stepper button{width:40px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:18px;font-weight:800;cursor:pointer}
   .mini{font-size:12px;color:var(--mut);line-height:1.55}
   details.acc{border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:var(--card)}
   details.acc summary{padding:11px 13px;font-weight:700;font-size:13px;cursor:pointer;list-style:none;color:var(--txt)}
@@ -128,7 +122,6 @@
 <nav class="tabs">
   <button class="tab on" data-t="allena">🏋️ Allena</button>
   <button class="tab" data-t="diario">📈 Diario</button>
-  <button class="tab" data-t="cibo">🍽️ Cibo</button>
   <button class="tab" data-t="piano">📋 Piano</button>
 </nav>
 
@@ -148,8 +141,6 @@
 <!-- DIARIO -->
 <section id="diario"><div id="diarioBody"></div></section>
 
-<!-- CIBO -->
-<section id="cibo"><div id="ciboBody"></div></section>
 
 <!-- PIANO -->
 <section id="piano"><div id="pianoBody"></div></section>
@@ -385,10 +376,10 @@ const CUE={
   cond:"Ritmo alto ma pulito, respira, spingi la frequenza cardiaca."
 };
 const OBJ={
-  massa:{label:"Massa",compRep:"6-10",isoRep:"10-12",compRest:120,isoRest:75,rir:"RIR 1-2",fin:false,gf:1.10},
-  ricomposizione:{label:"Ricomp.",compRep:"6-8",isoRep:"10-12",compRest:120,isoRest:75,rir:"RIR 1-2",fin:false,gf:0.92},
-  definizione:{label:"Definizione",compRep:"10-12",isoRep:"15-20",compRest:60,isoRest:45,rir:"RIR 1",fin:true,gf:0.80},
-  forza:{label:"Forza",compRep:"4-6",isoRep:"8-10",compRest:180,isoRest:90,rir:"RIR 2",fin:false,gf:1.0},
+  massa:{label:"Massa",compRep:"6-10",isoRep:"10-12",compRest:120,isoRest:75,rir:"RIR 1-2",fin:false},
+  ricomposizione:{label:"Ricomp.",compRep:"6-8",isoRep:"10-12",compRest:120,isoRest:75,rir:"RIR 1-2",fin:false},
+  definizione:{label:"Definizione",compRep:"10-12",isoRep:"15-20",compRest:60,isoRest:45,rir:"RIR 1",fin:true},
+  forza:{label:"Forza",compRep:"4-6",isoRep:"8-10",compRest:180,isoRest:90,rir:"RIR 2",fin:false},
 };
 const FOCUS={
   "Full body":[{g:"gambe",p:"squat"},{g:"dorso",p:"pull_h"},{g:"petto",p:"push_h"},{g:"femorali",p:"hinge"},{g:"spalle",p:"push_v"},{g:"bicipiti"},{g:"core"}],
@@ -530,44 +521,8 @@ function renderDiario(){
   h+='</div>';
   el.innerHTML=h;
 }
-window.addBW=()=>{const v=num(document.getElementById("bwIn").value);if(!v)return;const bw=DB.get("coachBW",[]);const t=today();const ix=bw.findIndex(x=>x.d===t);if(ix>=0)bw[ix].kg=v;else bw.push({d:t,kg:v});DB.set("coachBW",bw);toast("Peso salvato ⚖️");renderDiario();renderCibo();};
+window.addBW=()=>{const v=num(document.getElementById("bwIn").value);if(!v)return;const bw=DB.get("coachBW",[]);const t=today();const ix=bw.findIndex(x=>x.d===t);if(ix>=0)bw[ix].kg=v;else bw.push({d:t,kg:v});DB.set("coachBW",bw);toast("Peso salvato ⚖️");renderDiario();};
 window.clearLog=()=>{if(confirm("Svuotare storico sedute e record?")){DB.set("coachLog",[]);DB.set("coachEx",{});renderDiario();}};
-
-/* ============ CIBO ============ */
-function profile(){const p=DB.get("coachProfile",{sex:"F",age:30,h:165,act:1.55});return p;}
-function macros(){const p=profile();const bw=DB.get("coachBW",[]);const w=bw.length?bw[bw.length-1].kg:(p.w||62);const bmr=10*w+6.25*p.h-5*p.age+(p.sex==="M"?5:-161);const tdee=bmr*p.act;const kcal=Math.round(tdee*OBJ[state.obj].gf/10)*10;const P=Math.round(w*2.2),F=Math.round(w*(p.sex==="F"?0.9:0.8));const C=Math.max(0,Math.round((kcal-P*4-F*9)/4));return{w,kcal,P,C,F};}
-function renderCibo(){
-  const el=document.getElementById("ciboBody"),p=profile(),m=macros(),t=today();
-  const water=DB.get("coachWater",{})[t]||0, prot=DB.get("coachProtein",{})[t]||0;
-  let h='<div class="card"><h3>🎯 Target di oggi <span style="font-weight:600;color:var(--mut);font-size:12px">('+OBJ[state.obj].label+')</span></h3>'
-    +'<div class="mc"><div class="b k"><div class="v">'+m.kcal+'</div><div class="l">kcal</div></div><div class="b p"><div class="v">'+m.P+'</div><div class="l">Prot g</div></div><div class="b c"><div class="v">'+m.C+'</div><div class="l">Carb g</div></div><div class="b f"><div class="v">'+m.F+'</div><div class="l">Gras g</div></div></div>'
-    +'<div class="mini">Calcolo su <b>'+m.w+' kg</b> · proteine 2,2 g/kg · grassi 0,9 g/kg · resto carbo. Cambia l\'obiettivo nella tab Allena per ricalibrare.</div></div>';
-  // tracker acqua + proteine
-  h+='<div class="card"><h3>💧 Tracker giornaliero</h3>';
-  h+='<div class="track"><div class="lbl">💧 Acqua</div><div class="bar"><div class="fill" style="width:'+Math.min(100,water/12*100)+'%"></div></div><div class="val">'+(water*250)+' / 3000 ml</div></div>';
-  h+='<div class="stepper" style="justify-content:center;margin:6px 0 12px"><button onclick="wat(-1)">−</button><span style="font-weight:800;min-width:90px;text-align:center">'+water+' bicchieri</span><button onclick="wat(1)">+</button></div>';
-  h+='<div class="track"><div class="lbl">🥩 Proteine</div><div class="bar"><div class="fill" style="width:'+Math.min(100,prot/m.P*100)+'%;background:var(--accent)"></div></div><div class="val">'+prot+' / '+m.P+' g</div></div>';
-  h+='<div class="stepper" style="justify-content:center;margin-top:6px"><button onclick="pro(-10)">−10</button><button onclick="pro(20)">+20</button><button onclick="pro(30)">+30</button><button onclick="pro(40)">+40</button></div></div>';
-  // profilo
-  h+='<details class="acc"><summary>👤 I tuoi dati (per il calcolo)</summary><div class="bd">'
-    +'<div class="grid" style="margin-top:6px"><div class="field"><label>Sesso</label><select class="sel" id="pSex"><option value="M"'+(p.sex==="M"?" selected":"")+'>Uomo</option><option value="F"'+(p.sex==="F"?" selected":"")+'>Donna</option></select></div><div class="field"><label>Età</label><input class="inp" id="pAge" inputmode="numeric" value="'+p.age+'"></div></div>'
-    +'<div class="grid"><div class="field"><label>Altezza cm</label><input class="inp" id="pH" inputmode="numeric" value="'+p.h+'"></div><div class="field"><label>Attività</label><select class="sel" id="pAct"><option value="1.4"'+(p.act==1.4?" selected":"")+'>Sedentario</option><option value="1.55"'+(p.act==1.55?" selected":"")+'>Moderato</option><option value="1.7"'+(p.act==1.7?" selected":"")+'>Attivo</option></select></div></div>'
-    +'<button class="preset" style="width:100%;margin-top:4px" onclick="saveProfile()">Salva dati</button>'
-    +'<div class="mini" style="margin-top:8px">Il peso arriva dal <b>Diario</b> (ultimo valore). Aggiornalo lì.</div></div></details>';
-  // dieta reference
-  h+='<div class="card"><h3>🍽️ Struttura giornata (esempio)</h3>';
-  const meals=[["Colazione","Yogurt greco 150g + avena 40g + frutti di bosco + whey 20g o 1 uovo · ~30g proteine"],
-    ["Spuntino","Frutto + yogurt greco 150g (o 20g mandorle) · ~15g proteine"],
-    ["Pranzo (pre-workout)","Pollo/tacchino 130g o pesce 150g + riso/patate 60g secco + verdura + filo d'olio · ~35g proteine"],
-    ["Post-workout","Whey 25g + un frutto · ~25g proteine"],
-    ["Cena","Pesce/uova/carne magra 130g + verdura abbondante + 1 fonte di grasso (½ avocado o 60g feta) + carbo se ti alleni · ~35g proteine"]];
-  meals.forEach(d=>{h+='<details class="acc" style="margin-bottom:6px"><summary>'+d[0]+'</summary><div class="bd">'+d[1]+'</div></details>';});
-  h+='<div class="mini" style="margin-top:6px">Esempio da adattare ai tuoi gusti · totale ~'+m.P+'g proteine/die. Regole: ~2-2,5 L acqua · alcol basso · proteine ad ogni pasto · carbo intorno al workout.</div></div>';
-  el.innerHTML=h;
-}
-window.wat=d=>{const t=today(),o=DB.get("coachWater",{});o[t]=Math.max(0,(o[t]||0)+d);DB.set("coachWater",o);renderCibo();};
-window.pro=d=>{const t=today(),o=DB.get("coachProtein",{});o[t]=Math.max(0,(o[t]||0)+d);DB.set("coachProtein",o);renderCibo();};
-window.saveProfile=()=>{const p={sex:document.getElementById("pSex").value,age:num(document.getElementById("pAge").value)||30,h:num(document.getElementById("pH").value)||165,act:parseFloat(document.getElementById("pAct").value)||1.55};DB.set("coachProfile",p);toast("Dati salvati");renderCibo();};
 
 /* ============ PIANO ============ */
 function renderPiano(){
@@ -584,9 +539,8 @@ function renderPiano(){
     ["🧠 RIR — cosa significa","Ripetizioni in riserva: quante ne potresti ancora fare a fine serie. Lavora a <b>RIR 1-2</b>; cedimento solo sull'ultima serie degli isolamenti. Più basso il RIR, più sei vicino al limite."],
     ["🔁 Doppia progressione","Quando chiudi <b>tutte</b> le serie al top del range con ≥1 rep in riserva → la volta dopo <b>+carico</b> (+2,5 kg isolamenti, +5 kg fondamentali) e riparti dal fondo del range."],
     ["🖐️ Polsi deboli / gambe indietro","Mai il massimale. Polsiere sulle spinte, cinghie sulle tirate, presa neutra/manubri/macchine. Gambe: varianti stabili (pressa, hack, split squat). Sui giorni Forza puoi fare 6-8 reps invece di 4-6."],
-    ["🏝️ Settimana di picco (ultimi 5-7 gg)","Riduci il volume gli ultimi 2-3 giorni · meno fibra/sale l'ultimo giorno, acqua alta · mini carb-up (+50-80g) il giorno prima · zero alcol · sonno pieno."],
-    ["📏 Cosa monitorare","Peso (trend mattutino) · girovita all'ombelico · foto stesse condizioni · i carichi non devono crollare (se crollano → +30-40g carbi)."],
-    ["❌ Miti da buttare","Carbi la sera non fanno ingrassare (conta il totale) · il +1,5kg dopo il cheat è acqua/glicogeno · sudare ≠ dimagrire · niente detox: proteine alte + cibo vero + costanza."],
+    ["🏝️ Settimana di picco (ultimi 5-7 gg)","Riduci il volume gli ultimi 2-3 giorni · sonno pieno."],
+    ["📏 Cosa monitorare","Peso (trend mattutino) · girovita all'ombelico · foto stesse condizioni · i carichi non devono crollare."],
   ];
   h+='<div class="card"><h3>📖 Il metodo</h3>';info.forEach(x=>{h+='<details class="acc"><summary>'+x[0]+'</summary><div class="bd">'+x[1]+'</div></details>';});h+='</div>';
   h+='<div class="card"><h3>📲 Installa su iPhone</h3><div class="mini">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e funziona offline. Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.<br><br><b style="color:var(--teal)">✅ Versione 7 · '+EX.length+' esercizi caricati.</b><br><span style="font-size:11px">Se qui non leggi ~196 esercizi, la tua app sta usando una copia vecchia: reimporta il file.</span></div></div>';
@@ -595,7 +549,7 @@ function renderPiano(){
 window.loadPreset=(focus,obj)=>{state.focus=focus;state.obj=obj;const f=document.getElementById("focus");f.value=focus;refreshChips();switchTab("allena");build();};
 
 /* ============ TABS ============ */
-function switchTab(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t===name));document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===name));window.scrollTo(0,0);if(name==="diario")renderDiario();if(name==="cibo")renderCibo();if(name==="piano")renderPiano();}
+function switchTab(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t===name));document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===name));window.scrollTo(0,0);if(name==="diario")renderDiario();if(name==="piano")renderPiano();}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchTab(b.dataset.t));
 
 /* ============ TOAST ============ */
