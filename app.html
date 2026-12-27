@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="WNBFIT.">
+<meta name="apple-mobile-web-app-title" content="GRAFIT.">
 <meta name="theme-color" content="#2b3a14">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>WNBFIT.</title>
+<title>GRAFIT.</title>
 <style>
-  @font-face{font-family:"WnbfitLogo";src:url("fonts/wnbfit.woff2") format("woff2");font-display:block}
+  @font-face{font-family:"GrafitLogo";src:url("fonts/grafit.woff2") format("woff2");font-display:block}
   @font-face{font-family:"Urbanist";src:url("fonts/urbanist.woff2") format("woff2");font-weight:100 900;font-display:swap}
   :root{--bg:#0d0f10;--card:rgba(9,11,12,.82);--card2:rgba(255,255,255,.08);--line:rgba(255,255,255,.13);--txt:#fff;--mut:#a9b1a4;
     --lime:#b2f035;--ink:#0b0d08;--accent:var(--lime);--teal:var(--lime);--amber:#eeb150;--navy:rgba(255,255,255,.06);--good:var(--lime);--dockh:190px;
@@ -30,7 +30,7 @@
   .brand{display:flex;align-items:center;gap:11px}
   .round{width:42px;height:42px;border-radius:50%;background:var(--lime);color:var(--ink);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
   .brand h1{font-size:18px;font-weight:600;margin:0;flex:1}
-  .logo,.brand h1.logo{font-family:"WnbfitLogo","Urbanist",sans-serif;font-weight:400;font-size:25px;line-height:1.1;letter-spacing:-.3px;white-space:nowrap;color:#fff}.logo span{color:var(--lime)}.gate .logo{font-size:44px;margin:0 0 6px}
+  .logo,.brand h1.logo{font-family:"GrafitLogo","Urbanist",sans-serif;font-weight:400;font-size:25px;line-height:1.1;letter-spacing:-.3px;white-space:nowrap;color:#fff}.logo span{color:var(--lime)}.gate .logo{font-size:44px;margin:0 0 6px}
   .ver{font-size:13px;font-weight:700;color:#2a1c02;background:linear-gradient(100deg,#e39d35,#f3c26d);border-radius:20px;padding:6px 13px}
   section{padding:14px 18px 0;display:none}section.on{display:block}
   .hero{font-size:31px;line-height:1.2;font-weight:400;margin:4px 0 18px;letter-spacing:-.2px}.hero b{font-weight:700}
@@ -208,7 +208,7 @@
 </defs></svg>
 <div id="authGate" class="gate">
 <div class="round"><svg class="ic" aria-hidden="true"><use href="#i-weight"/></svg></div>
-    <div class="logo" aria-label="WNBFIT.">WNB<span>FIT.</span></div>
+    <div class="logo" aria-label="GRAFIT.">GRA<span>FIT.</span></div>
 <h2>Più forte,<br><b>una seduta alla volta</b></h2>
 <input id="authPw" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password">
 <button id="authBtn">Entra</button>
@@ -218,7 +218,7 @@
 (function(){var PASS="Azzurr02k26!";var g=document.getElementById("authGate");if(localStorage.getItem("coachOK")==="1"){g.remove();return;}function t(){if(document.getElementById("authPw").value===PASS){localStorage.setItem("coachOK","1");g.remove();}else{document.getElementById("authErr").textContent="Password errata";}}document.getElementById("authBtn").onclick=t;document.getElementById("authPw").addEventListener("keydown",function(e){if(e.key==="Enter")t();});})();
 </script>
 <div class="statusfade"></div>
-<header><div class="brand"><div class="round"><svg class="ic" aria-hidden="true"><use href="#i-weight"/></svg></div><h1 class="logo" aria-label="WNBFIT.">WNB<span>FIT.</span></h1><span class="ver">v0.261</span></div></header>
+<header><div class="brand"><div class="round"><svg class="ic" aria-hidden="true"><use href="#i-weight"/></svg></div><h1 class="logo" aria-label="GRAFIT.">GRA<span>FIT.</span></h1><span class="ver">v0.27</span></div></header>
 
 <!-- ALLENA -->
 <section id="allena" class="on">
@@ -1423,7 +1423,7 @@ function toTop(){window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-mo
 function welcome(){
   const ask=()=>{if(prefs.setup&&!(oldDumb()&&!prefs.dumb&&!prefs.dumbAsk))return;sheet(prefs.setup?"Una domanda sui manubri":"Tre domande veloci",c=>{const p=document.createElement("p");p.textContent=prefs.setup?"Serve per proporti i kg giusti. Il diario non cambia.":"Servono per scegliere esercizi e carichi. Puoi anche lasciare così: si cambia quando vuoi nella scheda Piano.";c.appendChild(p);profileForm(c);},"Continua",()=>{const first=!prefs.setup;prefs.setup=true;if(oldDumb())prefs.dumbAsk=true;savePrefs();if(first)toTop();});};
   if(prefs.ok){ask();return;}
-  sheet("Prima di iniziare",c=>{c.innerHTML="<p>WNBFIT. propone allenamenti per adulti in buona salute e non sostituisce un medico. Se hai una malattia, un dolore che non passa, un intervento recente, sei in gravidanza o non ti alleni da molto, chiedi prima a un professionista.</p>";},"Ho capito",()=>{prefs.ok=true;savePrefs();ask();});
+  sheet("Prima di iniziare",c=>{c.innerHTML="<p>GRAFIT. propone allenamenti per adulti in buona salute e non sostituisce un medico. Se hai una malattia, un dolore che non passa, un intervento recente, sei in gravidanza o non ti alleni da molto, chiedi prima a un professionista.</p>";},"Ho capito",()=>{prefs.ok=true;savePrefs();ask();});
 }
 
 /* ============ CONTROLLI ============ */
@@ -1477,7 +1477,7 @@ document.getElementById("build").onclick=()=>{if(state.workout.length&&!confirm(
 /* ============ DIARIO ============ */
 function spark(vals){if(vals.length<2)return"";const w=200,h=40,mn=Math.min(...vals),mx=Math.max(...vals),rng=mx-mn||1;const pts=vals.map((v,i)=>(i/(vals.length-1)*w).toFixed(1)+","+(h-((v-mn)/rng)*(h-6)-3).toFixed(1)).join(" ");return'<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="40" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="#b2f035" stroke-width="2"/></svg>';}
 const DATA_KEYS=["coachState","coachLog","coachEx","coachBW","coachWater","coachProtein","coachProfile","coachPrefs","coachCycle","coachProg"];
-function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:"0.261",data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="wnbfit-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast("Backup esportato");}
+function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:"0.27",data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="grafit-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast("Backup esportato");}
 function importData(file){const r=new FileReader();r.onload=function(){try{const j=JSON.parse(r.result);const d=(j&&j.data)?j.data:j;if(d.coachLog!=null)if(d.coachProg==null||d.coachCycle==null)["coachProg","coachCycle"].forEach(function(key){localStorage.removeItem(key);});DATA_KEYS.forEach(function(key){if(d[key]!=null)DB.set(key,d[key]);});toast("Diario importato");setTimeout(function(){location.reload();},700);}catch(e){toast("File non valido");}};r.readAsText(file);}
 window.exportData=exportData;window.importData=importData;
 function renderDiario(){
@@ -1527,7 +1527,7 @@ function renderPiano(){
     ["Cosa monitorare","Peso (andamento al mattino) · girovita all'ombelico · foto nelle stesse condizioni · i carichi non devono crollare."],
   ];
   h+='<div class="card"><h3>Il metodo</h3>';info.forEach(x=>{h+='<details class="acc"><summary>'+x[0]+'</summary><div class="bd">'+x[1]+'</div></details>';});h+='</div>';
-  h+='<div class="card"><h3>Installa su iPhone</h3><div class="mini">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e funziona offline. Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.<br><br><b style="color:var(--teal)">Versione 0.261 · '+EX.length+' esercizi caricati.</b><br><span style="font-size:11px">Se qui non leggi ~196 esercizi, la tua app sta usando una copia vecchia: reimporta il file.</span></div></div>';
+  h+='<div class="card"><h3>Installa su iPhone</h3><div class="mini">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e funziona offline. Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.<br><br><b style="color:var(--teal)">Versione 0.27 · '+EX.length+' esercizi caricati.</b><br><span style="font-size:11px">Se qui non leggi ~196 esercizi, la tua app sta usando una copia vecchia: reimporta il file.</span></div></div>';
   el.innerHTML=h;{const F=document.getElementById("profForm");profileForm(F);chipsIn(F,"Quanto pesa il tuo bilanciere vuoto?",[10,15,20].map(x=>[x,x+" kg"]),v=>(num(prefs.bar)||20)===v,v=>{setPref("bar",v);state.workout.forEach((x,i)=>paintWarm(i));});
     if(prefs.off.length){const d=document.createElement("div");d.className="field";d.innerHTML='<div class="flabel">Tolti perché davano fastidio. Tocca per rimettere</div><div class="chips"></div>';prefs.off.forEach(n=>{const b=document.createElement("button");b.className="chip small";b.textContent=n;b.onclick=()=>{unHurt(n);renderPiano();};d.lastChild.appendChild(b);});F.appendChild(d);}}
   el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=plans()[+b.dataset.p];if(p)loadPreset(p[2],p[3],p[4]);});
