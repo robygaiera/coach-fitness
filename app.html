@@ -84,6 +84,7 @@
   .alt{margin-top:5px;font-size:13.5px;color:var(--mut)}.alt b{color:#d6dccf;font-weight:600}
   .last{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:9px 13px;min-height:40px;border:0;border-radius:18px;background:rgba(178,240,53,.1);text-align:left;font-size:14px;line-height:1.4;color:#d8f6a0;font-weight:500}.last>span{flex:1;min-width:0}.last b{color:#fff}.last .ic{width:16px;height:16px;opacity:.75}button.last{cursor:pointer}
   .stepbox{display:none;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#d3dacb}.stepbox.on{display:flex}.stepbox span{width:100%}
+  .chip:disabled{opacity:.35;cursor:default}
   .cbox{margin:0 0 13px}
   @media(max-width:345px){#clock{font-size:20px}}
   .hint{display:block;width:100%;min-height:42px;margin-top:8px;padding:9px 13px;border-radius:18px;border:1px solid rgba(238,177,80,.45);background:rgba(238,177,80,.1);color:#f1d9ac;font-size:14px;text-align:left;cursor:pointer}.hint b{color:#fff}
@@ -205,7 +206,7 @@
 (function(){var PASS="Azzurr02k26!";var g=document.getElementById("authGate");if(localStorage.getItem("coachOK")==="1"){g.remove();return;}function t(){if(document.getElementById("authPw").value===PASS){localStorage.setItem("coachOK","1");g.remove();}else{document.getElementById("authErr").textContent="Password errata";}}document.getElementById("authBtn").onclick=t;document.getElementById("authPw").addEventListener("keydown",function(e){if(e.key==="Enter")t();});})();
 </script>
 <div class="statusfade"></div>
-<header><div class="brand"><div class="round"><svg class="ic" aria-hidden="true"><use href="#i-weight"/></svg></div><h1 class="logo" aria-label="FitBrah">Fit<span>Brah</span></h1><span class="ver">v22</span></div></header>
+<header><div class="brand"><div class="round"><svg class="ic" aria-hidden="true"><use href="#i-weight"/></svg></div><h1 class="logo" aria-label="FitBrah">Fit<span>Brah</span></h1><span class="ver">v23</span></div></header>
 
 <!-- ALLENA -->
 <section id="allena" class="on">
@@ -676,12 +677,17 @@ function cardioList(wp,st){
 }
 function doneCardio(x){return x.fin&&(x.sets||[]).some(l=>l.done);}
 function cardioWeek(){const m=monday(),o={min:0,load:0,n:0,hard:0};DB.get("coachLog",[]).filter(s=>s.d>=m).forEach(s=>(s.items||[]).filter(doneCardio).forEach(x=>{const t=x.cm||x.sets.filter(l=>l.done).length;o.min+=t;o.load+=x.st?t:2*t;o.n++;if(!x.st)o.hard++;}));return o;}
+// Settimane tranquille: massimo 10 minuti. I pulsanti mostrano solo ciò che la seduta farà davvero
+const cSlow=wp=>wp.wk===4||!!wp.calm;
+const cEff=(wp,m)=>cSlow(wp)?Math.min(m,10):m;
+const cLab=(wp,m)=>m===5&&cSlow(wp)?"+5'":cLabel(m);
+const cCap=wp=>!cSlow(wp)?"":wp.wk===4?"Settimana leggera: cardio tranquillo, massimo 10 minuti. +15' e +20' tornano con il nuovo ciclo.":"Si parte piano: cardio tranquillo, massimo 10 minuti. +15' e +20' si sbloccano dalla prossima settimana.";
 // Sceglie ritmo, minuti e attività di oggi. La preferenza salvata non cambia mai
 function cardioFor(wp,want){
   if(!want)return{it:null,why:""};
   if(acuteToday())return{it:null,why:"Per oggi niente cardio."};
   if(walkOff())return{it:null,why:"Camminare ti dava fastidio: per ora niente cardio. Puoi rimetterlo dal Piano."};
-  const slow=wp.wk===4||wp.calm,lt=isLight(wp);let st=want!==5,cm=want,why="",ex=null;
+  const slow=cSlow(wp),lt=isLight(wp);let st=want!==5,cm=want,why="",ex=null;
   if(slow){st=true;if(want===5||want>10)why=wp.wk===4?"Settimana leggera: cardio tranquillo, massimo 10 minuti.":"Si riparte piano: cardio tranquillo, massimo 10 minuti.";cm=Math.min(cm,10);}
   else if(lt)st=true;
   else if(!st&&wp.obj==="forza"&&legDay(wp)){st=true;why="Dopo la forza con le gambe niente scatti: 5 minuti tranquilli.";}
@@ -719,8 +725,8 @@ window.setCardio=v=>{putCardio(v);saveWorkout();renderWO();};
 function cardioBox(){
   const wp=wpar(),i=cardioAt(),it=state.workout[i];if(it&&it.log.some(l=>l.done))return"";
   if(acuteToday()||walkOff())return wp.cw||acuteToday()?'<div class="wk in cbox"><p>'+cardioFor(wp,wp.cw||10).why+'</p></div>':"";
-  const lt=isLight(wp),cw=wp.cw==null?(it?it.cm:0):wp.cw;
-  return'<div class="wk in cbox"><p><b>'+(lt?"Cardio tranquillo, se ti va":"Cardio di oggi")+'</b></p><div class="chips">'+CMIN.filter(m=>!(lt&&m===5)).map(m=>'<button class="chip small" aria-pressed="'+(m===cw)+'" onclick="setCardio('+m+')">'+cLabel(m)+'</button>').join("")+'</div></div>';
+  const lt=isLight(wp),cw=cEff(wp,wp.cw==null?(it?it.cm:0):wp.cw),cap=cCap(wp);
+  return'<div class="wk in cbox"><p><b>'+(lt?"Cardio tranquillo, se ti va":"Cardio di oggi")+'</b></p><div class="chips">'+CMIN.filter(m=>!(lt&&m===5)).map(m=>'<button class="chip small" aria-pressed="'+(m===cw)+'"'+(cEff(wp,m)!==m?' disabled':'')+' onclick="setCardio('+m+')">'+cLab(wp,m)+'</button>').join("")+'</div>'+(cap?'<div class="mini" style="margin-top:8px">'+cap+'</div>':'')+'</div>';
 }
 const cLabel=m=>!m?"No":m===5?"+5' intenso":"+"+m+"'";
 function cardioHtml(){
@@ -1215,7 +1221,7 @@ function welcome(){
 }
 
 /* ============ CONTROLLI ============ */
-function chipRow(id,items,cur,cb,teal){const el=document.getElementById(id);el.innerHTML="";items.forEach(it=>{const b=document.createElement("button");b.type="button";b.className="chip"+(teal?" teal":"")+(items.length>3?" small":"");b.textContent=it.label;b.setAttribute("aria-pressed",it.val===cur?"true":"false");b.onclick=()=>cb(it.val);el.appendChild(b);});}
+function chipRow(id,items,cur,cb,teal){const el=document.getElementById(id);el.innerHTML="";items.forEach(it=>{const b=document.createElement("button");b.type="button";b.className="chip"+(teal?" teal":"")+(items.length>3?" small":"");b.textContent=it.label;b.setAttribute("aria-pressed",it.val===cur?"true":"false");if(it.off)b.disabled=true;b.onclick=()=>cb(it.val);el.appendChild(b);});}
 function setSetupOpen(v){document.getElementById("allena").classList.toggle("open",v);document.getElementById("askbar").setAttribute("aria-expanded",v?"true":"false");}
 document.getElementById("askbar").onclick=()=>setSetupOpen(!document.getElementById("allena").classList.contains("open"));
 // Sedute del piano secondo i giorni: titolo, riga due, focus, obiettivo (null = quello scelto), variante
@@ -1244,7 +1250,7 @@ function refreshChips(){
   chipRow("obj",Object.keys(OBJ).map(k=>({label:OBJ[k].label,val:k})),state.obj,v=>{state.obj=v;refreshChips();save();});
   chipRow("time",[20,30,45,60].map(t=>({label:t+"'",val:t})),state.time,v=>{state.time=v;refreshChips();save();});
   chipRow("place",[{label:"Casa",val:"casa"},{label:"Palestra",val:"palestra"}],state.place,v=>{state.place=v;document.getElementById("gearWrap").classList.toggle("hidden",v==="palestra");refreshChips();save();});
-  chipRow("cardio",CMIN.map(m=>({label:cLabel(m),val:m})),prefs.cardio,v=>{setPref("cardio",v);refreshChips();});document.getElementById("cardioHint").innerHTML=cardioHint();
+  const cwp=snapshotParams();chipRow("cardio",CMIN.map(m=>({label:cLab(cwp,m),val:m,off:cEff(cwp,m)!==m})),cEff(cwp,prefs.cardio),v=>{setPref("cardio",v);refreshChips();});document.getElementById("cardioHint").innerHTML=(cCap(cwp)?"<b>"+cCap(cwp)+"</b><br>":"")+cardioHint();
   chipRow("extra",[{label:"No",val:false},{label:"Sì, 8' in più",val:true}],!!prefs.extra,v=>{setPref("extra",v);refreshChips();});
   const gi=[{label:"Manubri",val:"manubri"},{label:"Half rack",val:"rack_barbell"},{label:"Lat machine",val:"lat"},{label:"Panca",val:"panca"},{label:"Elastici",val:"elastici"},{label:"Kettlebell",val:"kettlebell"}];
   const ge=document.getElementById("gear");ge.innerHTML="";
@@ -1258,7 +1264,7 @@ document.getElementById("build").onclick=()=>{if(state.workout.length&&!confirm(
 /* ============ DIARIO ============ */
 function spark(vals){if(vals.length<2)return"";const w=200,h=40,mn=Math.min(...vals),mx=Math.max(...vals),rng=mx-mn||1;const pts=vals.map((v,i)=>(i/(vals.length-1)*w).toFixed(1)+","+(h-((v-mn)/rng)*(h-6)-3).toFixed(1)).join(" ");return'<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="40" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="#b2f035" stroke-width="2"/></svg>';}
 const DATA_KEYS=["coachState","coachLog","coachEx","coachBW","coachWater","coachProtein","coachProfile","coachPrefs","coachCycle","coachProg"];
-function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:22,data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="fitbrah-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast("Backup esportato");}
+function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:23,data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="fitbrah-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast("Backup esportato");}
 function importData(file){const r=new FileReader();r.onload=function(){try{const j=JSON.parse(r.result);const d=(j&&j.data)?j.data:j;if(d.coachLog!=null)if(d.coachProg==null||d.coachCycle==null)["coachProg","coachCycle"].forEach(function(key){localStorage.removeItem(key);});DATA_KEYS.forEach(function(key){if(d[key]!=null)DB.set(key,d[key]);});toast("Diario importato");setTimeout(function(){location.reload();},700);}catch(e){toast("File non valido");}};r.readAsText(file);}
 window.exportData=exportData;window.importData=importData;
 function renderDiario(){
@@ -1306,7 +1312,7 @@ function renderPiano(){
     ["Cosa monitorare","Peso (andamento al mattino) · girovita all'ombelico · foto nelle stesse condizioni · i carichi non devono crollare."],
   ];
   h+='<div class="card"><h3>Il metodo</h3>';info.forEach(x=>{h+='<details class="acc"><summary>'+x[0]+'</summary><div class="bd">'+x[1]+'</div></details>';});h+='</div>';
-  h+='<div class="card"><h3>Installa su iPhone</h3><div class="mini">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e funziona offline. Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.<br><br><b style="color:var(--teal)">Versione 22 · '+EX.length+' esercizi caricati.</b><br><span style="font-size:11px">Se qui non leggi ~196 esercizi, la tua app sta usando una copia vecchia: reimporta il file.</span></div></div>';
+  h+='<div class="card"><h3>Installa su iPhone</h3><div class="mini">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e funziona offline. Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.<br><br><b style="color:var(--teal)">Versione 23 · '+EX.length+' esercizi caricati.</b><br><span style="font-size:11px">Se qui non leggi ~196 esercizi, la tua app sta usando una copia vecchia: reimporta il file.</span></div></div>';
   el.innerHTML=h;{const F=document.getElementById("profForm");profileForm(F);chipsIn(F,"Quanto pesa il tuo bilanciere vuoto?",[10,15,20].map(x=>[x,x+" kg"]),v=>(num(prefs.bar)||20)===v,v=>{setPref("bar",v);state.workout.forEach((x,i)=>paintWarm(i));});
     if(prefs.off.length){const d=document.createElement("div");d.className="field";d.innerHTML='<div class="flabel">Tolti perché davano fastidio. Tocca per rimettere</div><div class="chips"></div>';prefs.off.forEach(n=>{const b=document.createElement("button");b.className="chip small";b.textContent=n;b.onclick=()=>{unHurt(n);renderPiano();};d.lastChild.appendChild(b);});F.appendChild(d);}}
   el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=plans()[+b.dataset.p];if(p)loadPreset(p[2],p[3],p[4]);});
