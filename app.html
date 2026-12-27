@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GRAFIT.">
@@ -179,10 +179,12 @@
   .tab{height:50px;min-width:50px;padding:0;border-radius:26px;border:0;background:rgba(150,158,144,.34);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
   .tab span{display:none}.tab.on{background:var(--lime);color:var(--ink);padding:0 20px}.tab.on span{display:inline}
   .tab .ic{width:22px;height:22px}
-  .gate{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px;background:radial-gradient(90% 55% at 60% 0,#4c691a,#1b2212 60%,#0d0f10)}
+  .gate{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:26px;touch-action:none;overscroll-behavior:none;overflow:hidden;background:radial-gradient(90% 55% at 60% 0,#4c691a,#1b2212 60%,#0d0f10)}
+  .gate>*{transform:translateY(calc(-1*var(--up,0px)));transition:transform .25s ease}@media (prefers-reduced-motion:reduce){.gate>*{transition:none}}
+  html.locked,html.locked body{height:100%;overflow:hidden;overscroll-behavior:none}
   header .round .ic{width:26px;height:26px}
-  .gate .round{width:92px;height:92px;margin-bottom:10px}.gate .round .ic{width:48px;height:48px}
-  .gate h2{font-size:35px;line-height:1.18;font-weight:400;text-align:center;margin:0 0 18px}.gate h2 b{font-weight:700}
+  .gate .round{width:76px;height:76px;flex:none}.gate .round .ic{width:40px;height:40px}
+  .gate h2{order:9;font-size:31px;line-height:1.18;font-weight:400;text-align:center;margin:12px 0 0}.gate h2 b{font-weight:700}
   .gate input,.gate button{width:100%;max-width:320px;min-height:54px;border-radius:30px;font-size:16px;padding:12px 22px}
   .gate input{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff}
   .gate button{border:0;background:var(--lime);color:var(--ink);font-weight:700;cursor:pointer}
@@ -215,10 +217,10 @@
 <div id="authErr" role="alert" style="color:var(--amber);font-size:14px;height:18px"></div>
 </div>
 <script>
-(function(){var PASS="Azzurr02k26!";var g=document.getElementById("authGate");if(localStorage.getItem("coachOK")==="1"){g.remove();return;}function t(){if(document.getElementById("authPw").value===PASS){localStorage.setItem("coachOK","1");g.remove();}else{document.getElementById("authErr").textContent="Password errata";}}document.getElementById("authBtn").onclick=t;document.getElementById("authPw").addEventListener("keydown",function(e){if(e.key==="Enter")t();});})();
+(function(){var PASS="Azzurr02k26!";var g=document.getElementById("authGate");if(localStorage.getItem("coachOK")==="1"){g.remove();return;}var H=document.documentElement,V=window.visualViewport,still=function(){window.scrollTo(0,0);var b=document.getElementById("authBtn"),l=g.firstElementChild,up=V?b.offsetTop+b.offsetHeight+12-V.height:0;g.style.setProperty("--up",Math.max(0,Math.min(up,l.offsetTop-12))+"px");};H.classList.add("locked");if(V){V.addEventListener("resize",still);V.addEventListener("scroll",still);}function open(){document.getElementById("authPw").blur();if(V){V.removeEventListener("resize",still);V.removeEventListener("scroll",still);}H.classList.remove("locked");g.remove();window.scrollTo(0,0);}function t(){if(document.getElementById("authPw").value===PASS){localStorage.setItem("coachOK","1");open();}else{document.getElementById("authErr").textContent="Password errata";}}document.getElementById("authBtn").onclick=t;document.getElementById("authPw").addEventListener("keydown",function(e){if(e.key==="Enter")t();});})();
 </script>
 <div class="statusfade"></div>
-<header><div class="brand"><div class="round"><svg class="ic" aria-hidden="true"><use href="#i-weight"/></svg></div><h1 class="logo" aria-label="GRAFIT.">GRA<span>FIT.</span></h1><span class="ver">v0.271</span></div></header>
+<header><div class="brand"><div class="round"><svg class="ic" aria-hidden="true"><use href="#i-weight"/></svg></div><h1 class="logo" aria-label="GRAFIT.">GRA<span>FIT.</span></h1><span class="ver">v0.28</span></div></header>
 
 <!-- ALLENA -->
 <section id="allena" class="on">
@@ -625,7 +627,9 @@ const CCUE={};CARDIO.forEach(c=>{CCUE[c.n]=c.cue;if(!byName[c.n])byName[c.n]={n:
 const WALK=["Camminata in piano","Camminata veloce"];
 const CBASE={"Cyclette veloce":"Cyclette","Ellittica veloce":"Ellittica","Marcia veloce a ginocchia alte":"Marcia sul posto"}; // se dà fastidio quella calma, niente versione veloce
 const CMIN=[0,5,10,15,20];
-const PREFS0={lv:1,days:4,zones:[],dumb:null,cardio:0,bar:20,off:[],offz:{},hurt:[],extra:false,steps:{},ok:false,setup:false};
+const PREFS0={lv:1,days:4,zones:[],dumb:null,cardio:0,bar:20,off:[],offz:{},hurt:[],extra:false,steps:{},go:null,ok:false,setup:false};
+// Oltre 2 anni e allenamento regolare adesso: niente avvio ridotto
+const goFull=()=>prefs.lv===3&&prefs.go===true;
 const prefs=(function(){const p=Object.assign({},PREFS0,{offz:{}},DB.get("coachPrefs",{}));if(![1,2,3].includes(p.lv))p.lv=1;if(![2,3,4,5,6,7].includes(p.days))p.days=4;if(!Array.isArray(p.zones))p.zones=[];p.zones=p.zones.filter(z=>ZONES[z]);if(!Array.isArray(p.off))p.off=[];if(!Array.isArray(p.hurt))p.hurt=[];p.off=p.off.filter(n=>byName[n]);if(!p.offz||typeof p.offz!=="object")p.offz={};if(!p.steps||typeof p.steps!=="object")p.steps={};p.cardio=p.cardio===true?5:CMIN.includes(p.cardio)?p.cardio:0;return p;})();
 function savePrefs(){DB.set("coachPrefs",prefs);}
 
@@ -822,12 +826,12 @@ function noLong(wp,t){ // "" = si può, altrimenti il motivo
   if(prefs.days>=5)return"Ti alleni già "+prefs.days+" giorni a settimana: 60 minuti bastano e recuperi meglio.";
   if(isLight(wp)||!LONGF.includes(wp.focus))return"Per questa seduta 60 minuti bastano: allungarla aggiungerebbe troppe serie agli stessi muscoli.";
   if(wp.wk===4||wp.light||wp.calm)return"Per ora 60 minuti: "+(wp.wk===4?"è la settimana leggera, il corpo deve recuperare.":"si parte piano, il corpo deve abituarsi.");
-  const L=lastSessions(27).filter(s=>!s.small);if(L.length<8)return"Per allungare servono almeno 8 sedute nelle ultime 4 settimane: sei a "+L.length+".";
+  const L=lastSessions(27).filter(s=>!s.small);if(L.length<8&&!goFull())return"Per allungare servono almeno 8 sedute nelle ultime 4 settimane: sei a "+L.length+".";
   if(t===120){
     if(prefs.lv<3)return"120 minuti sono per chi si allena da oltre 2 anni.";
     if(wp.focus!=="Full body"&&wp.focus!=="Upper (busto)")return"Per le gambe il massimo è 90 minuti: è già una seduta molto pesante.";
     if(wp.obj==="definizione")return"In definizione recuperi meno: il massimo è 90 minuti.";
-    const n=L.filter(s=>s.t>=90).length;if(n<4)return"Per i 120 minuti prova prima 4 sedute da 90: sei a "+n+".";
+    const n=L.filter(s=>s.t>=90).length;if(n<4&&!goFull())return"Per i 120 minuti prova prima 4 sedute da 90: sei a "+n+".";
     const w=noLong(wp,90);if(w)return w; // se non serve la 90, non serve la 120
   }
   const at=x=>planAt(Object.assign({},wp,{time:x})),m=at(t),sec=(p,x)=>estimate(p.list.filter(y=>!y.fin),x); // il cardio non conta
@@ -1017,6 +1021,7 @@ function weekNow(){
   const c=getCycle(),ld=lastSess(),gap=ld?daysSince(ld):null,s={w:c.w||1,ws:c.ws||null,wn:c.wn||0,post:!!c.post,light:!!c.light,cyc:c.cyc||1,end:false,calm:!!c.calm&&(c.w||1)===1};
   if(gap==null||gap>=14)s.calm=true; // prima settimana o rientro: cardio solo tranquillo
   if(!c.w)s.light=gap==null||gap>28;
+  if(goFull()&&!(gap>=14)&&!c.bk){s.light=false;s.calm=false;} // dopo una pausa vera si riparte comunque piano
   if(gap!=null&&gap>=14&&(s.ws||s.w>1))return Object.assign(s,{w:1,ws:null,wn:0,post:false,light:gap>28,back:gap});
   if(!s.ws)return s;
   const old=daysSince(s.ws)>=7;
@@ -1027,8 +1032,9 @@ function weekNow(){
   return s;
 }
 function putWeek(o){const c=getCycle();Object.assign(c,o);DB.set("coachCycle",c);}
-function rampOn(s){return prefs.days>=5&&s.cyc<=(getCycle().ramp||0);}
-function countSession(){const s=weekNow();putWeek({bd:prefs.days,w:s.w,ws:s.ws||today(),wn:s.wn+1,post:s.post,light:s.light,cyc:s.cyc,calm:s.calm&&s.w===1});if(s.w===4)putWeek({dl:today()});}
+// Vale solo se prima ti allenavi davvero con meno giorni. ramp=1 senza rv viene dalle domande iniziali: non è un aumento
+function rampOn(s){const c=getCycle(),r=c.ramp||0;return prefs.days>=5&&s.cyc<=r&&(r>1||!!c.rv||prefs.lv===1||DB.get("coachLog",[]).some(x=>x.d<c.start));}
+function countSession(){const s=weekNow();putWeek({bk:!!s.back||(!!getCycle().bk&&s.w===1),bd:prefs.days,w:s.w,ws:s.ws||today(),wn:s.wn+1,post:s.post,light:s.light,cyc:s.cyc,calm:s.calm&&s.w===1});if(s.w===4)putWeek({dl:today()});}
 // Troppi esercizi sotto il minimo due volte di fila: proponi di alleggerire prima
 function tired(){const c=getCycle();if(c.dl&&daysSince(c.dl)<=14)return false;const P=getProg();return new Set(Object.keys(P).filter(k=>(P[k].fails||0)>=2&&daysSince(P[k].d)<=7).map(k=>k.split("|")[0])).size>=2;}
 function varyAccessories(){
@@ -1050,7 +1056,7 @@ function weekHtml(){
   else if(s.w===4&&!s.post)x='<div class="chips">'+b("post","Mi sento bene, rimanda")+'</div>';
   else if(s.w<4&&tired())x='<p>Più esercizi sono scesi sotto il minimo due volte. Può servire una settimana leggera.</p><div class="chips">'+b("early","Alleggerisci adesso")+'</div>';
   return'<div class="wkh"><b>Settimana '+s.w+' di 4</b><span>'+Math.min(s.wn,needOf(prefs.days))+' di '+needOf(prefs.days)+(prefs.days===1?" seduta":" sedute")+'</span></div><div class="wkb" aria-hidden="true">'+[1,2,3,4].map(i=>'<i class="'+(i<s.w?"on":i===s.w?"on now":"")+'"></i>').join("")+'</div>'
-    +'<p>'+(s.back?"Bentornato dopo "+s.back+" giorni: si riparte piano. ":"")+WDO[s.w]+'. Fermati quando ne avresti ancora <b>'+RISK[s.w]+'</b>.</p>'+(rampOn(s)&&s.w<4?'<p>Hai aumentato i giorni: per questo ciclo una serie in meno per esercizio.</p>':'')+x;
+    +'<p>'+(s.back?"Bentornato dopo "+s.back+" giorni: si riparte piano. ":"")+WDO[s.w]+'. Fermati quando ne avresti ancora <b>'+RISK[s.w]+'</b>.</p>'+(rampOn(s)&&s.w<4?'<p>'+(prefs.lv===1&&!getCycle().rv?'Ti alleni da poco e hai scelto '+prefs.days+' giorni':'Hai aumentato i giorni')+': per questo ciclo una serie in meno per esercizio, quindi sedute più corte del tempo scelto.</p>':s.w===1&&s.light?'<p>Per iniziare, una serie in meno per esercizio: le sedute durano meno del tempo scelto. Dalla settimana 2 tornano piene.</p>':'')+x;
 }
 
 /* --- serie di avvicinamento --- */
@@ -1409,10 +1415,13 @@ function setDays(v){
   if(v===7&&prefs.lv===1){alert("Se ti alleni da meno di 6 mesi, 7 giorni sono troppi. Scegline 3 o 4: bastano e si recupera meglio.");return;}
   if(v===7&&base<6&&!confirm("Sette giorni non danno più risultati di sei e vanno bene solo se sei già abituato a 6. Vuoi comunque 7 giorni?"))return;
   if(v>=5&&v>prefs.days&&prefs.lv===1&&!confirm("Se ti alleni da meno di 6 mesi, 3 o 4 giorni bastano e si recupera meglio. Vuoi comunque "+v+" giorni?"))return;
-  putWeek(needOf(v)>needOf(base)?{bd:base,ramp:v>=5?s.cyc+(s.w>1?1:0):0}:{bd:base});setPref("days",v);if(document.getElementById("piano").classList.contains("on"))renderPiano();
+  const real=DB.get("coachLog",[]).some(x=>daysSince(x.d)>=7);
+  putWeek(needOf(v)>needOf(base)?{bd:base,rv:real?1:0,ramp:v>=5&&(real||prefs.lv===1)?s.cyc+(s.w>1?1:0):0}:{bd:base});setPref("days",v);if(document.getElementById("piano").classList.contains("on"))renderPiano();
 }
+function goForm(host){chipsIn(host,"In questo periodo ti stai allenando con regolarità?",[[true,"Sì, parto a pieno ritmo"],[false,"No, riparto piano"]],v=>prefs.go===v,v=>setPref("go",v));}
 function profileForm(host){
-  chipsIn(host,"Da quanto ti alleni con i pesi con regolarità?",[[1,"Meno di 6 mesi"],[2,"6-24 mesi"],[3,"Oltre 2 anni"]],v=>prefs.lv===v,v=>{setPref("lv",v);if(v===1&&prefs.days===7){setDays(4);toast("Piano portato a 4 giorni");}});
+  chipsIn(host,"Da quanto ti alleni con i pesi con regolarità?",[[1,"Meno di 6 mesi"],[2,"6-24 mesi"],[3,"Oltre 2 anni"]],v=>prefs.lv===v,v=>{setPref("lv",v);if(v===1&&prefs.days===7){setDays(4);toast("Piano portato a 4 giorni");}goPaint();});
+  const gb=document.createElement("div");host.appendChild(gb);const goPaint=()=>{gb.innerHTML="";if(prefs.lv===3)goForm(gb);};goPaint();
   chipsIn(host,"Quanti giorni a settimana?",[2,3,4,5,6,7].map(x=>[x,String(x)]),v=>prefs.days===v,v=>setDays(v));
   chipsIn(host,"C'è una zona da trattare con attenzione?",[["","Nessuna"]].concat(Object.keys(ZONES).map(z=>[z,ZONES[z][0]])),v=>v?prefs.zones.includes(v):!prefs.zones.length,v=>setPref("zones",v?(prefs.zones.includes(v)?prefs.zones.filter(z=>z!==v):prefs.zones.concat(v)):[]));
   if(oldDumb())chipsIn(host,"Finora con i manubri hai segnato il peso di uno o la somma dei due?",[["one","Uno"],["sum","Somma dei due"],["unknown","Non ricordo"]],v=>prefs.dumb===v,v=>setPref("dumb",v));
@@ -1422,7 +1431,7 @@ window.showStop=()=>sheet("Quando fermarsi",c=>{c.innerHTML=STOP_HTML;},"Ho capi
 const glide=()=>matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
 function toTop(){window.scrollTo({top:0,behavior:glide()});} // a fine primo avvio si riparte dalla cima
 function welcome(){
-  const ask=()=>{if(prefs.setup&&!(oldDumb()&&!prefs.dumb&&!prefs.dumbAsk))return;sheet(prefs.setup?"Una domanda sui manubri":"Tre domande veloci",c=>{const p=document.createElement("p");p.textContent=prefs.setup?"Serve per proporti i kg giusti. Il diario non cambia.":"Servono per scegliere esercizi e carichi. Puoi anche lasciare così: si cambia quando vuoi nella scheda Piano.";c.appendChild(p);profileForm(c);},"Continua",()=>{const first=!prefs.setup;prefs.setup=true;if(oldDumb())prefs.dumbAsk=true;savePrefs();if(first)toTop();});};
+  const ask=()=>{if(prefs.setup&&prefs.lv===3&&prefs.go==null){sheet("Una domanda veloce",c=>{c.innerHTML="<p>Se ti alleni già con regolarità, le sedute partono subito piene, senza la prima settimana ridotta. Si cambia quando vuoi nella scheda Piano.</p>";goForm(c);},"Continua",()=>{if(prefs.go==null)setPref("go",false);ask();});return;}if(prefs.setup&&!(oldDumb()&&!prefs.dumb&&!prefs.dumbAsk))return;sheet(prefs.setup?"Una domanda sui manubri":"Poche domande veloci",c=>{const p=document.createElement("p");p.textContent=prefs.setup?"Serve per proporti i kg giusti. Il diario non cambia.":"Servono per scegliere esercizi e carichi. Puoi anche lasciare così: si cambia quando vuoi nella scheda Piano.";c.appendChild(p);profileForm(c);},"Continua",()=>{const first=!prefs.setup;prefs.setup=true;if(prefs.lv===3&&prefs.go==null)setPref("go",false);if(oldDumb())prefs.dumbAsk=true;savePrefs();if(first)toTop();});};
   if(prefs.ok){ask();return;}
   sheet("Prima di iniziare",c=>{c.innerHTML="<p>GRAFIT. propone allenamenti per adulti in buona salute e non sostituisce un medico. Se hai una malattia, un dolore che non passa, un intervento recente, sei in gravidanza o non ti alleni da molto, chiedi prima a un professionista.</p>";},"Ho capito",()=>{prefs.ok=true;savePrefs();ask();});
 }
@@ -1478,7 +1487,7 @@ document.getElementById("build").onclick=()=>{if(state.workout.length&&!confirm(
 /* ============ DIARIO ============ */
 function spark(vals){if(vals.length<2)return"";const w=200,h=40,mn=Math.min(...vals),mx=Math.max(...vals),rng=mx-mn||1;const pts=vals.map((v,i)=>(i/(vals.length-1)*w).toFixed(1)+","+(h-((v-mn)/rng)*(h-6)-3).toFixed(1)).join(" ");return'<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="40" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="#b2f035" stroke-width="2"/></svg>';}
 const DATA_KEYS=["coachState","coachLog","coachEx","coachBW","coachWater","coachProtein","coachProfile","coachPrefs","coachCycle","coachProg"];
-function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:"0.271",data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="grafit-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast("Backup esportato");}
+function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:"0.28",data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="grafit-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast("Backup esportato");}
 function importData(file){const r=new FileReader();r.onload=function(){try{const j=JSON.parse(r.result);const d=(j&&j.data)?j.data:j;if(d.coachLog!=null)if(d.coachProg==null||d.coachCycle==null)["coachProg","coachCycle"].forEach(function(key){localStorage.removeItem(key);});DATA_KEYS.forEach(function(key){if(d[key]!=null)DB.set(key,d[key]);});toast("Diario importato");setTimeout(function(){location.reload();},700);}catch(e){toast("File non valido");}};r.readAsText(file);}
 window.exportData=exportData;window.importData=importData;
 function renderDiario(){
@@ -1528,7 +1537,7 @@ function renderPiano(){
     ["Cosa monitorare","Peso (andamento al mattino) · girovita all'ombelico · foto nelle stesse condizioni · i carichi non devono crollare."],
   ];
   h+='<div class="card"><h3>Il metodo</h3>';info.forEach(x=>{h+='<details class="acc"><summary>'+x[0]+'</summary><div class="bd">'+x[1]+'</div></details>';});h+='</div>';
-  h+='<div class="card"><h3>Installa su iPhone</h3><div class="mini">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e funziona offline. Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.<br><br><b style="color:var(--teal)">Versione 0.271 · '+EX.length+' esercizi caricati.</b><br><span style="font-size:11px">Se qui non leggi ~196 esercizi, la tua app sta usando una copia vecchia: reimporta il file.</span></div></div>';
+  h+='<div class="card"><h3>Installa su iPhone</h3><div class="mini">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero e funziona offline. Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.<br><br><b style="color:var(--teal)">Versione 0.28 · '+EX.length+' esercizi caricati.</b><br><span style="font-size:11px">Se qui non leggi ~196 esercizi, la tua app sta usando una copia vecchia: reimporta il file.</span></div></div>';
   el.innerHTML=h;{const F=document.getElementById("profForm");profileForm(F);chipsIn(F,"Quanto pesa il tuo bilanciere vuoto?",[10,15,20].map(x=>[x,x+" kg"]),v=>(num(prefs.bar)||20)===v,v=>{setPref("bar",v);state.workout.forEach((x,i)=>paintWarm(i));});
     if(prefs.off.length){const d=document.createElement("div");d.className="field";d.innerHTML='<div class="flabel">Tolti perché davano fastidio. Tocca per rimettere</div><div class="chips"></div>';prefs.off.forEach(n=>{const b=document.createElement("button");b.className="chip small";b.textContent=n;b.onclick=()=>{unHurt(n);renderPiano();};d.lastChild.appendChild(b);});F.appendChild(d);}}
   el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=plans()[+b.dataset.p];if(p)loadPreset(p[2],p[3],p[4]);});
