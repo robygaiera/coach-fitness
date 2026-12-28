@@ -4,7 +4,8 @@ Web app leggera (un solo file HTML più carattere e icone, dati sul dispositivo)
 
 - **index.html** — pagina d'ingresso: reindirizza subito ad `app.html` (con un collegamento di riserva se JavaScript è spento).
 - **app.html** — l'app unica: allenamento, diario e timer. I dati restano sul dispositivo (localStorage, chiavi senza prefisso).
-- **manifest.webmanifest**, **icons/** — nome e icona sulla Home. Per aprire l'app serve internet.
+- **manifest.webmanifest**, **icons/** — nome e icona sulla Home.
+- **sw.js** — tiene una copia dell'app sul telefono: dopo la prima apertura con internet si apre anche senza rete. Nessun servizio esterno.
 - **fonts/** — carattere Urbanist (licenza SIL Open Font License, in `fonts/OFL.txt`), usato dalla grafica introdotta con la versione 16. `grafit.woff2` è Unbounded (stessa licenza, in `fonts/OFL-Unbounded.txt`), ridotto alle sole lettere del logo GRAFIT.
 
 Dalla 0.26 (che segue la 25) le versioni si numerano 0.xx.
