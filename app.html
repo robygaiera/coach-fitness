@@ -303,7 +303,7 @@
 (function(){var PASS="demo.1234";var g=document.getElementById("authGate");if(localStorage.getItem("coachOK")==="1"){g.remove();return;}var H=document.documentElement,V=window.visualViewport,still=function(){window.scrollTo(0,0);var b=document.getElementById("authBtn"),l=g.firstElementChild,up=V?b.offsetTop+b.offsetHeight+12-V.height:0;g.style.setProperty("--up",Math.max(0,Math.min(up,l.offsetTop-12))+"px");};H.classList.add("locked");if(V){V.addEventListener("resize",still);V.addEventListener("scroll",still);}function open(){document.getElementById("authPw").blur();if(V){V.removeEventListener("resize",still);V.removeEventListener("scroll",still);}H.classList.remove("locked");g.remove();window.scrollTo(0,0);}function t(){if(document.getElementById("authPw").value===PASS){localStorage.setItem("coachOK","1");open();}else{document.getElementById("authErr").textContent="Password errata";}}document.getElementById("authBtn").onclick=t;document.getElementById("authPw").addEventListener("keydown",function(e){if(e.key==="Enter")t();});})();
 </script>
 <div class="statusfade"></div>
-<header><div class="brand"><h1><button class="lbtn" id="logoBtn" type="button" aria-label="GRAFIT., cosa fa l'app" aria-haspopup="dialog"><span class="round"><svg class="mark" aria-hidden="true"><use href="#i-logo"/></svg></span><span class="logo">GRA<span>FIT.</span></span></button></h1><span class="ver">v0.322</span></div></header>
+<header><div class="brand"><h1><button class="lbtn" id="logoBtn" type="button" aria-label="GRAFIT., cosa fa l'app" aria-haspopup="dialog"><span class="round"><svg class="mark" aria-hidden="true"><use href="#i-logo"/></svg></span><span class="logo">GRA<span>FIT.</span></span></button></h1><span class="ver">v0.323</span></div></header>
 
 <!-- ALLENA -->
 <section id="allena" class="on">
@@ -1090,15 +1090,16 @@ const lateBig=ex=>/^(Pressa|Leg press|Stacco rumeno bilanciere)/.test(ex.n); // 
 function estimate(list,min){const w=list.filter(x=>!x.fin);const f=w[0];return duration(w.map(x=>{const [a,b]=rng(x.reps);return{sets:x.sets,reps:(a+b)/2,rest:x.rest,uni:x.ex.u,sec:x.ex.s};}),min,(min>=90?w:w.slice(0,2)).reduce((t,x,i)=>t+(min>=90&&i?[0,2,2,1,min>=120?1:0][warmRank(w,i)]||0:kind(x.ex)==="time"?0:kind(x.ex)==="load"?(i?(x.ex.t==="comp"?1:0):2):i?0:1),0)+(min>=90||min<=20?0:w.slice(2).filter(x=>lateBig(x.ex)).length))+list.reduce((t,x)=>t+(x.fin?cMin(x)*60:0),0);}
 // Calcola la seduta senza salvare niente: serve anche per l'anteprima
 function makePlan(wp){const q=Object.assign({},wp,{time:timeFor(wp).t}),p=planAt(q);return wp.full||isLight(wp)?p:adapt(p,q);}
-/* --- le sedute generate tengono conto degli allenamenti liberi ---
-   Recupero: serie libere di oggi e ieri intere, dell'altro ieri a metà. Settimana: tetto sugli ultimi 7 giorni.
-   Senza sedute libere negli ultimi 7 giorni non cambia niente. */
+/* --- le sedute generate tengono conto degli allenamenti fuori piano ---
+   Recupero: serie fuori piano di oggi e ieri intere, dell'altro ieri a metà. Settimana: tetto sugli ultimi 7 giorni.
+   Senza sedute fuori piano negli ultimi 7 giorni non cambia niente. */
 const FREE="Allenamento libero";
 const shPost=ex=>keyOf(ex.n).includes("spalle/post")?{post:1}:shares(ex); // deltoidi posteriori contati a parte
 const mainG=ex=>{const q=shares(ex);return Object.keys(q).find(g=>q[g]===1);};
 function logSets(L,sh,f){const T={};L.forEach(s=>(s.items||[]).forEach(it=>{const ex=byName[it.name];if(!ex||it.fin||ex.g==="finisher")return;const n=(it.sets||[]).filter(x=>x.done).length*(f?f(s):1),q=sh(ex);if(n)Object.keys(q).forEach(g=>T[g]=(T[g]||0)+n*q[g]);}));return T;}
 const near=s=>{const d=daysSince(s.d);return d<=1?1:d===2?.5:0;};
-const freeLog=n=>DB.get("coachLog",[]).filter(s=>s.free&&daysSince(s.d)<=n);
+// Fuori piano: le libere e le sedute scelte su misura (il piano non può averle previste)
+const freeLog=n=>{const P=plans(true);return DB.get("coachLog",[]).filter(s=>daysSince(s.d)<=n&&(s.free||(!s.co&&s.v!=="L"&&!P.some(p=>isPlan(p,s)))));};
 const freshLoad=()=>logSets(freeLog(2),shPost,near);
 function adapt(p,wp,all){
   const fl=freeLog(6),work=p.list.filter(x=>!x.fin);if(!fl.length||!work.length)return p;
@@ -1203,16 +1204,26 @@ function topUp(out,wp,slots,pick,cutEx){
     const x=L.find(x=>{x.sets++;const e=est();x.sets--;return e<=max;});if(!x)break;x.sets++;did.add(x);
   }
 }
+// Fatto oggi o ieri: solo per questa volta se ne propone uno simile. La scelta salvata non cambia, quelli scelti a mano restano
+const doneNear=()=>new Set(DB.get("coachLog",[]).filter(s=>daysSince(s.d)<=1).flatMap(s=>(s.items||[]).filter(x=>!x.fin&&(x.sets||[]).some(l=>l.done)).map(x=>x.name)));
+function otherEx(key,n,wp,used,near,saved){
+  if(prefs.off.some(x=>keyOf(x).includes(key))||Object.keys(RET).some(z=>clOf(z).includes(n)))return null; // con un fastidio segnalato decidono le regole del rientro
+  const band=x=>byName[x].e.includes("elastici"),keep=Object.values(saved).map(o=>o.n);
+  const L=prefList(key,wp).filter(x=>!near.has(x)&&!dupUsed(x,used)&&(loaded(x)||!loaded(n))&&(!band(x)||band(n)));
+  return L.find(x=>!keep.includes(x))||L[0]||null;
+}
 function planAt(wp){
   if(isLight(wp)&&wp.time!==20)wp=Object.assign({},wp,{time:20});
   const c=getCycle(),saved=c.lists[cycleKey(wp)]||{},used=new Set(),out=[],picks={};
   const S=(wp.obj==="forza"?SETS_FORZA:SETS)[wp.time],slots=planSlots(wp),want=Math.min(S.length,slots.length);
+  const ytd=wp.nf&&wp.full?new Set():doneNear(),moved=new Set();
   const pick=(slot,k)=>{
     const o=saved[k];let n=null,m=0;
     if(o&&o.s===slot&&byName[o.n]&&eligible(byName[o.n],wp)&&!used.has(o.n)&&((o.m&&!zBan(o.n))||(autoOk(o.n,wp)&&!dupUsed(o.n,used)))){n=o.n;m=o.m?1:0;}
     if(!n)n=choose(slot,wp,used,c.hist);
     if(!n)return null;
-    used.add(n);if(!(o&&o.s===slot&&o.m))picks[k]={s:slot,n,m};return byName[n];
+    const key=slot.split("#")[0],alt=!m&&ytd.has(n)?otherEx(key,n,wp,used,ytd,saved):null;if(alt){n=alt;moved.add(key);}
+    used.add(n);if(!(o&&o.s===slot&&o.m)&&!moved.has(key))picks[k]={s:slot,n,m};return byName[n];
   };
   pick.undo=(ex,k)=>{used.delete(ex.n);delete picks[k];};
   // esercizio di rientro: mai per primo, sempre due serie leggere
@@ -1888,7 +1899,7 @@ function renderWO(){
   h+='<button class="wl" onclick="showWarm()"><span><b>'+warmMin(wp.time)+' minuti</b> di riscaldamento e quando fermarsi</span>'+ic('down')+'</button>';
   if(!wp.free&&bare(wp)&&BARE[planKey(wp.focus,wp.v)])back='<div class="warm">A corpo libero la schiena resta scoperta: per allenarla serve almeno un elastico.</div>';
   else if(!wp.free&&noRow(wp)&&!state.workout.some(x=>x.ex.g==="dorso")&&planSlots(wp).some(x=>x&&x.startsWith("dorso/pull")))back='<div class="warm">'+noRow(wp)+'</div>';
-  if(wp.free)h+=freeNotes(wp);else h+=fillNote(wp);if(!wp.free&&wp.note)h+='<div class="note"><p><b>Adattata al tuo allenamento libero.</b> '+wp.note+'</p><button onclick="fullSess()">Falla completa</button></div>';
+  if(wp.free)h+=freeNotes(wp);else h+=fillNote(wp);if(!wp.free&&wp.note)h+='<div class="note"><p><b>Adattata agli ultimi allenamenti.</b> '+wp.note+'</p><button onclick="fullSess()">Falla completa</button></div>';
   const asks=askList();
   state.workout.forEach((it,i)=>{
     if(wp.free&&it.fin&&i===weights().length)h+=addBtn;
@@ -2130,7 +2141,7 @@ function plans(all){
   if(d===4&&thinGear()!=="bare")return[["Parte alta",Z,U,F,""],["Parte bassa",Z,L,F,""],["Parte alta","Ipertrofia",U,I,"B"],["Parte bassa","Ipertrofia",L,I,"B"]];
   return(d===4?["","B","","B"]:d===3?(weekNow().w%2?["","B",""]:["B","","B"]):["","B"]).map((v,i)=>["Full body","Giorno "+(i+1),"Full body",null,v]); // 3 giorni: ABA, poi BAB
 }
-function planInfo(focus,obj,v){const wp=snapshotParams();wp.focus=focus;wp.obj=obj||state.obj;wp.v=v||"";const m=makePlan(wp),f=m.list.find(x=>x.fin),n=m.list.length-(f?1:0);return n?n+(n===1?" esercizio":" esercizi")+(f?" + cardio "+f.cm+"'":"")+"<br>≈ "+Math.round(m.secs/60)+" minuti"+(m.ad?"<br>"+(m.ad.q<.6?"Poco adatta oggi":"Adattata alla tua libera"):""):m.ad?"Oggi meglio altro:<br>serve recupero":"Servono attrezzi<br>per questa seduta";}
+function planInfo(focus,obj,v){const wp=snapshotParams();wp.focus=focus;wp.obj=obj||state.obj;wp.v=v||"";const m=makePlan(wp),f=m.list.find(x=>x.fin),n=m.list.length-(f?1:0);return n?n+(n===1?" esercizio":" esercizi")+(f?" + cardio "+f.cm+"'":"")+"<br>≈ "+Math.round(m.secs/60)+" minuti"+(m.ad?"<br>"+(m.ad.q<.6?"Poco adatta oggi":"Adattata agli ultimi allenamenti"):""):m.ad?"Oggi meglio altro:<br>serve recupero":"Servono attrezzi<br>per questa seduta";}
 const isPlan=(p,s)=>s.focus===p[2]&&(s.v||"")===p[4]&&(!p[3]||s.obj===p[3]);
 // Sedute del piano già fatte in questa settimana e prossima. A inizio settimana si riparte da quella ferma da più tempo, poi in ordine
 const hasEx=p=>planAt(Object.assign(snapshotParams(),{focus:p[2],obj:p[3]||state.obj,v:p[4]})).list.some(x=>!x.fin);
@@ -2198,7 +2209,7 @@ function tg(t){state.gear.has(t)?state.gear.delete(t):state.gear.add(t);}
 /* ============ DIARIO ============ */
 function spark(vals){if(vals.length<2)return"";const w=200,h=40,mn=Math.min(...vals),mx=Math.max(...vals),rng=mx-mn||1;const pts=vals.map((v,i)=>(i/(vals.length-1)*w).toFixed(1)+","+(h-((v-mn)/rng)*(h-6)-3).toFixed(1)).join(" ");return'<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="40" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="#b2f035" stroke-width="2"/></svg>';}
 const DATA_KEYS=["coachState","coachLog","coachEx","coachBW","coachWater","coachProtein","coachProfile","coachPrefs","coachCycle","coachProg"];
-function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:"0.322",data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="grafit-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);DB.set("coachBackup",today());toast("Backup esportato");if(document.getElementById("diario").classList.contains("on"))renderDiario();}
+function exportData(){const o={};DATA_KEYS.forEach(k=>o[k]=DB.get(k,null));const blob=new Blob([JSON.stringify({app:"coach",v:"0.323",data:o})],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="grafit-diario-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);DB.set("coachBackup",today());toast("Backup esportato");if(document.getElementById("diario").classList.contains("on"))renderDiario();}
 function importData(file){const r=new FileReader();r.onload=function(){try{const j=JSON.parse(r.result);const d=(j&&j.data)?j.data:j;if(d.coachLog!=null)if(d.coachProg==null||d.coachCycle==null)["coachProg","coachCycle"].forEach(function(key){localStorage.removeItem(key);});DATA_KEYS.forEach(function(key){if(d[key]!=null)DB.set(key,d[key]);});DB.set("coachBackup",today());toast("Diario importato");setTimeout(function(){location.reload();},700);}catch(e){toast("File non valido");}};r.readAsText(file);}
 // Il diario sta solo sul telefono: ogni 4 settimane, a fine ciclo, propone una copia
 function backAge(){const L=DB.get("coachLog",[]);if(!L.length)return 0;const f=L.map(x=>x.d).sort()[0],b=DB.get("coachBackup",null);return daysSince(b&&b>f?b:f);}
@@ -2312,7 +2323,7 @@ function renderPiano(){
     ["Cosa monitorare","Peso (andamento al mattino) · girovita all'ombelico · foto nelle stesse condizioni · i carichi non devono crollare."],
   ];
   h+='<div class="card"><h3>Il metodo</h3>';h+=info.map(x=>more(x[0],x[1])).join("")+'</div>';
-  h+='<div class="card"><h3>L\'app</h3><details class="acc"><summary>Installa su iPhone</summary><div class="bd">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero; per aprirla serve internet. Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.</div></details><div class="mini">Versione 0.322 · '+EX.length+' esercizi</div></div>';
+  h+='<div class="card"><h3>L\'app</h3><details class="acc"><summary>Installa su iPhone</summary><div class="bd">Safari → <b>Condividi</b> → <b>Aggiungi a Home</b>. Parte a schermo intero; per aprirla serve internet. Il suono del timer si attiva col primo tocco e richiede lo schermo attivo. Tutti i dati restano sul tuo telefono.</div></details><div class="mini">Versione 0.323 · '+EX.length+' esercizi</div></div>';
   el.innerHTML=h;{const F=document.getElementById("profForm");profileForm(F);chipsIn(F,"Quanto pesa il bilanciere che usi di solito?",[10,15,20].map(x=>[x,x+" kg"]),v=>(num(prefs.bar)||20)===v,v=>{prefs.barx={};setPref("bar",v);if(state.workout.length){if(state.wparams)state.wparams.bar=0;saveWorkout();renderWO();}});
     if(prefs.off.length){const d=document.createElement("div");d.className="field";d.innerHTML='<div class="flabel">Tolti perché davano fastidio. Tocca per rimettere</div><div class="chips"></div>';prefs.off.forEach(n=>{const b=document.createElement("button");b.className="chip small";b.textContent=n;b.onclick=()=>tapBack(n);d.lastChild.appendChild(b);});F.appendChild(d);}}
 }
